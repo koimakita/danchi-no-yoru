@@ -59,6 +59,7 @@ const Snd=(()=>{
     if(name==='wind'){N('lowpass',260,.5,1)}
     if(name==='drone'){O('sawtooth',41,.25);O('sine',43.5,.6);O('sine',61.3,.4);N('bandpass',180,3,.5)}
     if(name==='siren'){const o=O('sine',770,.5),l=ac.createOscillator(),lg=ac.createGain();l.type='square';l.frequency.value=.38;lg.gain.value=95;l.connect(lg).connect(o.frequency);l.start()}
+    if(name==='static'){N('highpass',2400,.4,.5);N('bandpass',900,.5,.3)}
     if(name==='room'){N('lowpass',420,.4,.5)}
     return g}
   function loop(name,v,time=.6){if(!ac)return;const g=loops[name]||(loops[name]=make(name));g.gain.cancelScheduledValues(ac.currentTime);g.gain.setTargetAtTime(v,ac.currentTime,time/3)}
@@ -80,6 +81,11 @@ const Snd=(()=>{
     ring(on){if(on){for(let i=0;i<9;i++)for(const f of [1480,1870])tone('triangle',f,f,.035,.07,1,i*.07)}else burst(1200,3,.4,.06)},
     shard(){burst(3600,5,.35,.12,'bandpass',1)},splash(){burst(700,.5,.9,.5,'bandpass',1);burst(250,.7,.8,.4,'lowpass')},
     wail(len=1.8){scream({vol:.28,len,word:.5,pitch:250})},gust(){const t=ac.currentTime,g=gain(0),s=ac.createBufferSource();g.gain.linearRampToValueAtTime(0,t);g.gain.linearRampToValueAtTime(.7,t+.9);g.gain.linearRampToValueAtTime(0,t+3.6);s.buffer=noise;s.loop=true;s.connect(filt('bandpass',420,.8,g));s.start();s.stop(t+3.7)},
+    note(k,v=.1,len=.7){const f=440*Math.pow(2,(k-69)/12);tone('triangle',f,f*.999,v,len,1);tone('square',f,f,v*.12,len*.6)},
+    quack(r=1){for(const d of [0,.13])tone('sawtooth',720*r,430*r,.16,.11,0,d);burst(1500*r,5,.35,.1)},
+    meow(r=1){const t=ac.currentTime,o=ac.createOscillator(),g=gain(0),f=filt('bandpass',1300*r,3,g);g.connect(Snd.rev);o.type='sawtooth';o.frequency.setValueAtTime(430*r,t);o.frequency.linearRampToValueAtTime(690*r,t+.16);o.frequency.linearRampToValueAtTime(390*r,t+.62);f.frequency.linearRampToValueAtTime(2100*r,t+.2);f.frequency.linearRampToValueAtTime(800*r,t+.6);g.gain.linearRampToValueAtTime(0,t);g.gain.linearRampToValueAtTime(.38,t+.08);g.gain.linearRampToValueAtTime(0,t+.64);o.connect(f);o.start(t);o.stop(t+.66)},
+    applause(len=2){for(let i=0;i<len*55;i++)burst(900+Math.random()*1500,1.6,.16*Math.random(),.05,'bandpass',0,Math.random()*len)},
+    buzzer(){tone('square',148,146,.2,1.3);tone('square',151,149,.16,1.3)},horn2(){for(const [f,d] of [[784,0],[988,.16],[1175,.32]])tone('square',f,f,.05,.2,1,d)},
     horn(){for(const f of [392,415])tone('square',f,f*.97,.1,.5,1)}};
   // ---- 曲：都節音階と太鼓を、面ごとに組み替えてその場で鳴らす ----
   let mu=null;const SC=[0,1,5,7,8,12,13,17];

@@ -51,6 +51,13 @@ const R=(()=>{
   }
   // 娘のクレヨン画。kind: 'family'（居間） / 'taken'（廊下で拾う） / 'back'（その裏）
   function drawing(c,kind){
+    c.classList.toggle('peep',kind.startsWith('peep'));
+    if(kind.startsWith('peep')){const n=+kind[4],W=c.width=720,H=c.height=720,d=c.getContext('2d');d.fillStyle='#000';d.fillRect(0,0,W,H);d.save();d.beginPath();d.arc(360,360,335,0,7);d.clip();
+      if(n===5){const e=img.lf_eye,h=760,w=e.width*h/e.height;d.drawImage(e,360-w/2,-20,w,h)}
+      else if(n<4){const b=img.bg_corridor;for(let i=0;i<60;i++){const k=i/59,r=(1-k)*335+6,z=1.25-.5*(r/335);d.save();d.beginPath();d.arc(360,360,r,0,7);d.clip();const w=1100*z,h=w*b.height/b.width;d.drawImage(b,360-w/2,360-h/2,w,h);d.restore()}
+        d.fillStyle='rgba(0,0,0,.35)';d.fillRect(0,0,W,H);
+        const g=img.ghost0,s=n===2?170:n===3?560:0;if(s){d.globalAlpha=n===2?.8:1;const w=g.width*s/g.height;d.drawImage(g,n===2?470:360-w*.42,n===2?330:150,w,s);d.globalAlpha=1}}
+      const v=d.createRadialGradient(360,360,120,360,360,335);v.addColorStop(0,'#0000');v.addColorStop(1,'#000');d.fillStyle=v;d.fillRect(0,0,W,H);d.restore();return}
     const W=c.width=900,H=c.height=640,d=c.getContext('2d');let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,j=a=>(rnd()-.5)*a;
     d.fillStyle='#d9d3bb';d.fillRect(0,0,W,H);
     for(let i=0;i<5000;i++){d.fillStyle=rnd()>.5?'#fff2':'#6b604012';d.fillRect(rnd()*W,rnd()*H,1+rnd()*2,1+rnd()*2)}

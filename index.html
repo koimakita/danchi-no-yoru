@@ -17,6 +17,7 @@ canvas{width:100%;height:100%;display:block}
 #stage{container-type:inline-size}
 #paper{height:auto;position:absolute;left:50%;top:43%;width:58%;transform:translate(-50%,-50%) rotate(-2.2deg) scale(.94);opacity:0;transition:opacity .45s,transform .45s;pointer-events:none;box-shadow:0 1cqw 4cqw #000;filter:brightness(.8) sepia(.12)}
 #paper.on{opacity:1;transform:translate(-50%,-50%) rotate(-2.2deg)}
+#paper.peep{width:34%;filter:none;box-shadow:none;border-radius:50%;transform:translate(-50%,-50%)!important}
 #veil{position:absolute;inset:0;background:#000b;opacity:0;transition:opacity .45s;pointer-events:none}
 #veil.on{opacity:1}
 #ui{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:16px}
@@ -44,6 +45,7 @@ button{font:inherit;color:inherit;background:#0b0c0899;border:1px solid #77735c}
 #pausebtn{position:absolute;right:2%;top:3%;width:38px;height:38px;border-radius:50%;font-size:13px;z-index:2;cursor:pointer}
 #pick,#pause{position:absolute;inset:0;background:#000c;display:flex;flex-wrap:wrap;gap:2cqw;align-items:center;align-content:center;justify-content:center;z-index:4}
 #pick p{width:100%;text-align:center;font-size:max(17px,2.4cqw);letter-spacing:.2em;margin:0 0 1cqw}
+#pick .note{font-size:max(13px,1.6cqw);letter-spacing:.06em;line-height:1.9;padding:0 14cqw;color:#b9b49c}
 #pick button{width:24cqw;padding:2.2cqw 1.2cqw;cursor:pointer;display:flex;flex-direction:column;gap:1cqw}#pick strong{font-weight:400;font-size:max(15px,2cqw)}#pick span{font-size:max(12px,1.4cqw);color:#a19d83}
 #pause{flex-direction:column}#pause button,#menu button{padding:9px 26px;font-size:max(14px,1.7cqw);cursor:pointer;min-width:15em}
 #menu{display:flex;flex-direction:column;gap:9px}#menu .main{background:#2a281b;border-color:#b9b283}
@@ -63,5 +65,5 @@ button:hover:enabled,button:focus-visible{background:#33301f;outline:1px solid #
 <p id="credit">絵：AI生成（OpenAI）　声：AI生成（ElevenLabs）</p>
 <div id="menu"></div><div id="sel" hidden></div><p id="log"></p></div></div>
 <div id="pad"><div><button id="bL" aria-label="左へ">◀</button><button id="bR" aria-label="右へ">▶</button></div><button id="bA">調べる</button><div id="acts"><button id="bX">灯</button><button id="bC">避</button><button id="bZ">殴</button><button id="bJ">跳</button></div></div>
-<script src="voices.js"></script><script src="audio.js"></script><script src="render.js"></script><script src="game.js"></script><script src="act.js"></script><script src="stages.js"></script><script src="main.js"></script>
+<script src="voices.js"></script><script src="audio.js"></script><script src="render.js"></script><script src="game.js"></script><script src="act.js"></script><script src="left.js"></script><script src="stages.js"></script><script src="memory.js"></script><script src="main.js"></script>
 </body></html>

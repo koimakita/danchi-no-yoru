@@ -68,7 +68,14 @@ async function living(){
   const a=spot(L1.kitchen,'惣菜を出す',async()=>{drop(a);food=true;Snd.step();await say('半額のコロッケと、ポテトサラダ。……今日も、数字の話しかされなかったな。')});
   const b=spot(L1.girl-150,'絵を見る',async()=>{pic=true;drop(b);await say('何を描いてるんだ？','うちの家族。');await look('family','俺と、お前と……。','……この、首の長い人は？','お母さん。');unlook()},{y:585,r:90,mx:L1.girl-60});
   const c=spot(L1.table-70,'食卓を見る',async()=>{bowl=true;drop(c);await say('茶碗が、三つ並んでいる。','うちは、二人なのに。')},{y:560});
-  await until(()=>food&&pic&&bowl&&!G.lock);tip.textContent='';
+  // 左の小ネタ：玄関ののぞき穴。のぞくたびに、外の様子が変わる
+  let pn=0;const peep=spot(175,'のぞき穴をのぞく',async()=>{pn++;Snd.step();
+    if(pn===1)await look('peep1','廊下だ。誰もいない。');
+    else if(pn===2){Snd.slap();await look('peep2','……あんな奥に、人がいたか？')}
+    else if(pn===3){Snd.heart();await look('peep3','……近い。')}
+    else if(pn===4){await look('peep4','真っ暗だ。……廊下の電気が、切れたのか。');Snd.heart();R.drawing($('paper'),'peep5');G.shake=6;await wait(1.1);R.drawing($('paper'),'peep4');await wait(.25);R.drawing($('paper'),'peep5');await say('……違う。　むこうも、のぞいている。');found(1);unlook();drop(peep);return}
+    unlook();peep.label='もう一度、のぞく'},{y:400,r:70});
+  await until(()=>food&&pic&&bowl&&!G.lock);drop(peep);tip.textContent='';
   await wait(1.2);G.lock=true;
   Snd.voice('roof_help_1',{vol:.75,cut:750,wet:.6});G.shake=3;G.fear=.4;G.p.dir=1;G.p.pose='f_puzzle';await wait(3.2);
   await say('……なんだ、今の声。隣か？');
