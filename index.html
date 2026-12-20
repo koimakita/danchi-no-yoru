@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>団地の夜（試作3）</title>
+<title>団地の夜</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#d6d2b6;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;touch-action:none}
@@ -29,19 +29,39 @@ button{font:inherit;color:inherit;background:#0b0c0899;border:1px solid #77735c}
 #pad{display:none;position:fixed;left:0;right:0;bottom:0;padding:0 calc(14px + env(safe-area-inset-left)) calc(14px + env(safe-area-inset-bottom));justify-content:space-between;pointer-events:none}
 #pad div{display:flex;gap:12px}
 #pad button{pointer-events:auto;width:68px;height:68px;border-radius:50%;font-size:20px;opacity:.75;touch-action:none}
-#pad #bA{width:80px;height:80px;font-size:15px}
+#pad #bA{width:80px;height:80px;font-size:15px}#pad #acts{display:none}.act #pad #bA{display:none}.act #pad #acts{display:grid;grid-template-columns:68px 68px;gap:10px}
 @media (pointer:coarse){#pad{display:flex}#sub{bottom:5%;left:20%;right:20%}}
 @media (pointer:coarse) and (orientation:portrait){#sub{left:4%;right:4%}}
 [hidden]{display:none!important}
 .mid #tip{top:66%}.mid #bar{top:73%}
+#hud{position:absolute;left:2.2%;top:3.4%;pointer-events:none}
+#hp{display:flex;gap:.55cqw;align-items:center}#hp i{width:1.5cqw;height:1.9cqw;border-radius:50% 50% 46% 46%/64% 64% 36% 36%;background:radial-gradient(circle at 50% 65%,#fff3c0,#e0a63f 55%,#8a4a1c);box-shadow:0 0 .9cqw #d9983c99}
+#hp i.off{background:#1c1b18;box-shadow:none;outline:1px solid #5b5646}#hp b{width:1.3cqw;height:1.3cqw;border:2px solid #cfe3c9;border-radius:50%}
+#batw{width:15cqw;height:.75cqw;margin-top:.9cqw;background:#0009;border:1px solid #6f6a52}#bat{height:100%;width:100%}
+#boss{position:absolute;left:20%;right:20%;bottom:3.4%;text-align:center;pointer-events:none;font-size:max(12px,1.6cqw);letter-spacing:.3em;text-shadow:0 0 6px #000,0 0 3px #000}
+#boss div{height:.8cqw;background:#000a;border:1px solid #7b5b4e;margin-top:.4cqw}#bosshp{display:block;height:100%;background:linear-gradient(#b4543f,#6d2a22)}
+.act #sub{bottom:12%}.act #tip{top:11%;left:50%;right:auto;transform:translateX(-50%);white-space:nowrap;padding:3px 14px;background:#000a}.act #tip:empty{display:none}.act #bar{top:17%}
+#pausebtn{position:absolute;right:2%;top:3%;width:38px;height:38px;border-radius:50%;font-size:13px;z-index:2;cursor:pointer}
+#pick,#pause{position:absolute;inset:0;background:#000c;display:flex;flex-wrap:wrap;gap:2cqw;align-items:center;align-content:center;justify-content:center;z-index:4}
+#pick p{width:100%;text-align:center;font-size:max(17px,2.4cqw);letter-spacing:.2em;margin:0 0 1cqw}
+#pick button{width:24cqw;padding:2.2cqw 1.2cqw;cursor:pointer;display:flex;flex-direction:column;gap:1cqw}#pick strong{font-weight:400;font-size:max(15px,2cqw)}#pick span{font-size:max(12px,1.4cqw);color:#a19d83}
+#pause{flex-direction:column}#pause button,#menu button{padding:9px 26px;font-size:max(14px,1.7cqw);cursor:pointer;min-width:15em}
+#menu{display:flex;flex-direction:column;gap:9px}#menu .main{background:#2a281b;border-color:#b9b283}
+#sel{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;width:min(94%,760px)}#sel button{padding:6px 4px;font-size:max(11px,1.35cqw);cursor:pointer}#sel button:disabled{opacity:.3}#sel small{display:block;font-size:.8em;color:#a19d83}
+button:hover:enabled,button:focus-visible{background:#33301f;outline:1px solid #b9b283}
+#stage:has(#ui:not([hidden]))+#pad{display:none}
+@media (max-height:480px){#ui{gap:7px;padding:8px}#ui h1{font-size:22px}#ui p{line-height:1.5;font-size:12px}#menu{flex-direction:row}#menu button{min-width:0;padding:7px 14px;font-size:13px}#sel button{font-size:11px}}
+@media (max-width:480px){#ui{gap:5px;padding:4px}#ui h1{font-size:17px}#ui p{font-size:9px;line-height:1.35}#ui #credit{font-size:8px}#menu{flex-direction:row}#menu button{min-width:0;padding:5px 7px;font-size:10px}#sel{gap:3px}#sel button{font-size:9px;padding:2px}}
 #veil,#paper{z-index:1}#sub{z-index:2}#ui{z-index:3}
 </style></head><body>
 <div id="stage"><canvas id="c"></canvas><div id="veil"></div><canvas id="paper" aria-label="娘の描いた絵"></canvas>
 <div id="cap"></div><div id="mark" hidden></div><div id="tip"></div><div id="bar" hidden><i></i></div><div id="sub"></div>
+<div id="hud" hidden><div id="hp"></div><div id="batw"><div id="bat"></div></div></div><div id="boss" hidden><span id="bname"></span><div><i id="bosshp"></i></div></div><button id="pausebtn" hidden aria-label="一時停止">Ⅱ</button>
+<div id="pick" hidden></div><div id="pause" hidden><button id="resume">つづける</button><button id="retry">電話のところから、やり直す</button><button id="quit">題名へもどる</button></div>
 <div id="ui"><h1>団地の夜</h1>
-<p id="msg">怖い表現と、大きな音、光のちらつきがあります。<br>歩く：← →（A D）　調べる・進む：スペース（E）<br>スマホは横向きがおすすめです。</p>
+<p id="msg">怖い表現と、大きな音、光のちらつきがあります。<br>移動 ← →　跳ぶ・調べる スペース　殴る Z　照らす X　かわす C<br>スマホは横向きがおすすめです。ゲームパッドも使えます。</p>
 <p id="credit">絵：AI生成（OpenAI）　声：AI生成（ElevenLabs）</p>
-<button id="go" disabled>読み込み中</button></div></div>
-<div id="pad"><div><button id="bL" aria-label="左へ">◀</button><button id="bR" aria-label="右へ">▶</button></div><button id="bA">調べる</button></div>
-<script src="voices.js"></script><script src="assets.js"></script><script src="audio.js"></script><script src="render.js"></script><script src="game.js"></script>
+<div id="menu"></div><div id="sel" hidden></div><p id="log"></p></div></div>
+<div id="pad"><div><button id="bL" aria-label="左へ">◀</button><button id="bR" aria-label="右へ">▶</button></div><button id="bA">調べる</button><div id="acts"><button id="bX">灯</button><button id="bC">避</button><button id="bZ">殴</button><button id="bJ">跳</button></div></div>
+<script src="voices.js"></script><script src="audio.js"></script><script src="render.js"></script><script src="game.js"></script><script src="act.js"></script><script src="stages.js"></script><script src="main.js"></script>
 </body></html>

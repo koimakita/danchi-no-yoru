@@ -1,0 +1,32 @@
+// ==== 起動 ====
+const SCENES=[living,balcony,night,corridor,ending],NAMES=['四〇三号室','隣の部屋','地下の受水槽','路上の女','瓦の海','廃劇場','給水塔','さかさの四〇三号室'];
+function fit(){const c=matchMedia('(pointer:coarse)').matches&&innerHeight>innerWidth;const w=Math.min(innerWidth,innerHeight*VW/VH),st=$('stage').style;st.width=w+'px';st.height=w*VH/VW+'px';st.top=c?'38%':'50%'}
+addEventListener('resize',fit);fit();
+let last=0,raf=0;
+function frame(now){if(!G.run)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!G.pause){for(let i=0;i<(G.speed||1);i++)update(dt);draw()}raf=requestAnimationFrame(frame)}
+function start(fn){const o=G||{};cancelAnimationFrame(raf);G={t:o.t||0,run:true,speed:o.speed,auto:o.auto,god:o.god,fails:0};ui.hidden=true;tapped=false;Snd.init();last=performance.now();play(fn);raf=requestAnimationFrame(frame)}
+const story=fn=>async()=>{const e=epoch;tip.textContent='読み込み中……';await R.load('story');if(e!==epoch)throw CANCEL;tip.textContent='';play(fn)};
+const stageFn=n=>n===1?story(living):()=>runStage(n);
+// ---- 題名の画面 ----
+function title(msg){Act.hud(false);$('pause').hidden=true;ui.hidden=false;const c=Save.d.clear,b=$('menu');b.innerHTML='';if(msg)$('msg').textContent=msg;
+  const add=(t,fn,cl='')=>{const q=document.createElement('button');q.innerHTML=t;q.className=cl;q.onclick=fn;b.append(q);return q};
+  if(c>0&&c<8)add('つづきから　第'+'一二三四五六七八'[c]+'夜',()=>start(stageFn(c+1)),'main');
+  add(c>0?'はじめから':'はじめる',()=>start(stageFn(1)),c>0&&c<8?'':'main');
+  if(c<1)add('戦いから始める　第二夜',()=>start(stageFn(2)));
+  add('むずかしさ：'+(Save.d.easy?'やさしい':'ふつう'),()=>{Save.d.easy=!Save.d.easy;Save.put();title()});
+  const g=$('sel');g.innerHTML='';g.hidden=c<1;if(c>0)for(let n=1;n<=8;n++){const q=document.createElement('button'),ok=n<=c+1;q.disabled=!ok;q.innerHTML=ok?`<small>第${'一二三四五六七八'[n-1]}夜${Save.d.diary.includes(n)?'　◆':''}</small>${NAMES[n-1]}`:'<small>　</small>――';q.onclick=()=>start(stageFn(n));g.append(q)}
+  $('log').textContent=c>0?`妻の日記　${Save.d.diary.length}／7枚（◆は見つけた面）`:''}
+// ---- 一時停止 ----
+function pause(on){if(!G.act||!ui.hidden)return;G.pause=on;$('pause').hidden=!on;Snd.duck(on);if(on)$('resume').focus()}
+$('pausebtn').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);
+$('retry').onclick=()=>{const A=G.act;pause(false);play(()=>runStage(A.n,A.cp,true))};
+$('quit').onclick=()=>{pause(false);play(async()=>{});G.run=false;G.act=null;Snd.quiet(.1);Snd.music(null);title()};
+addEventListener('keydown',e=>{if((e.key==='Escape'||e.key==='p')&&G.act)pause(!G.pause)});
+addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+G={t:0};
+if(!R.ok)$('msg').textContent='このブラウザではWebGLが使えないため、表示できません。';
+else try{R.init();title();const q=new URLSearchParams(location.search),n=+q.get('stage'),sc=+q.get('scene');   // ?stage=1〜8、1面の途中は ?scene=1〜5
+  if(n>=1&&n<=8||sc)$('menu').firstChild.onclick=()=>start(sc?story(SCENES[clamp(sc,1,5)-1]):stageFn(n))}
+catch(e){$('msg').textContent='表示できませんでした：'+(e.message||e);console.error(e)}
+addEventListener('unhandledrejection',e=>{if(e.reason!==CANCEL&&e.reason?.message){tip.textContent=e.reason.message}});

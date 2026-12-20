@@ -1,11 +1,14 @@
 // 絵のピクセル座標（高さ941）を世界座標として使う。画面には VW×VH の範囲が映る
 const VW=1280,VH=720;
+// 絵は束（pack/*.js）ごとに読み込む
+const ANCHOR={},REL={},PACKS={};
+const PACK=(name,img,anchor,rel)=>{PACKS[name]={img,anchor,rel}};
 const R=(()=>{
   const cv=document.getElementById('c'),gl=cv.getContext('webgl',{alpha:false});
   const buf=document.createElement('canvas');buf.width=VW;buf.height=VH;const x=buf.getContext('2d');
   cv.width=VW;cv.height=VH;
-  const img={};let U={};const ML=8;
-  const FS=`precision highp float;uniform sampler2D T;uniform float t,amb,fear,fade;uniform vec3 tint;uniform vec4 L[${ML}];uniform vec3 C[${ML}];
+  const img={};let U={};const ML=12;
+  const FS=`precision highp float;uniform sampler2D T;uniform float t,amb,fear,fade;uniform vec3 tint;uniform vec4 L[${ML}];uniform vec3 C[${ML}];uniform vec4 B;
   float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
   void main(){vec2 p=vec2(gl_FragCoord.x,${VH}.-gl_FragCoord.y);
@@ -13,6 +16,7 @@ const R=(()=>{
    vec2 uv=q/vec2(${VW}.,${VH}.);vec3 c=texture2D(T,uv).rgb;
    float s=fear*.0022;c.r=texture2D(T,uv+vec2(s,0)).r;c.b=texture2D(T,uv-vec2(s,0)).b;
    vec3 li=tint*amb;for(int i=0;i<${ML};i++){float d=distance(p,L[i].xy)/max(L[i].z,1.);li+=C[i]*L[i].w*exp(-d*d*1.6);}
+   if(B.w>0.){vec2 d=(p-B.xy)*vec2(B.z,1.);float w=20.+d.x*.27;float e=smoothstep(w,w*.35,abs(d.y))*smoothstep(-6.,40.,d.x)*smoothstep(560.,180.,d.x);li+=vec3(1.1,1.04,.82)*B.w*e;c+=vec3(.05,.047,.035)*e*(.7+.6*n(p*.02+vec2(t*.5,0.)));}
    vec3 o=c*li;
    o+=vec3(.03,.035,.025)*n(p*.005+vec2(t*.06,t*.025))*min(1.,li.g);
    o+=(h(p+fract(t)*91.)-.5)*(.03+fear*.05)*min(1.,li.g+.15);
@@ -24,12 +28,19 @@ const R=(()=>{
     gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));gl.useProgram(P);
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
     const a=gl.getAttribLocation(P,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-    for(const k of ['t','amb','fear','fade','tint','L','C'])U[k]=gl.getUniformLocation(P,k);
+    for(const k of ['t','amb','fear','fade','tint','L','C','B'])U[k]=gl.getUniformLocation(P,k);
     gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
     for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
     gl.viewport(0,0,VW,VH);
-    return Promise.all(Object.entries(ASSETS).map(([k,s])=>new Promise((ok,ng)=>{const i=new Image();i.onload=()=>{img[k]=i;ok()};i.onerror=()=>ng(Error(k));i.src=s})));
   }
+  const got={};let cur=null;
+  async function load(name){
+    if(!PACKS[name])await (got[name]??=new Promise((ok,ng)=>{const s=document.createElement('script');s.src='pack/'+name+'.js';s.onload=ok;s.onerror=()=>{delete got[name];s.remove();ng(Error('絵の読み込みに失敗しました（'+name+'）'))};document.head.append(s)}));
+    if(load.done[name])return;const stage=/^s\d$/.test(name),P=PACKS[name];
+    if(stage){load.done[cur]=false;cur=name;if(load.done.story){for(const k in PACKS.story.img)delete img[k];load.done.story=false}}   // 使わない絵は手放す（スマホのメモリ対策）
+    await Promise.all(Object.entries(P.img).map(([k,s])=>new Promise((ok,ng)=>{const i=new Image();i.onload=()=>{img[k]=i;ok()};i.onerror=()=>ng(Error(k));i.src=s})));
+    Object.assign(ANCHOR,P.anchor);Object.assign(REL,P.rel);load.done[name]=true}
+  load.done={};
   // 足元(x,y)を基準に、高さhで描く。元の絵は右向き
   function sprite(name,px,py,h,{dir=1,alpha=1,sway=0,t=0,rot=0,sq=1}={}){
     const i=img[name];if(!i||alpha<=0)return;h*=REL[name]||1;const s=h/i.height,w=i.width*s,ax=-w*(ANCHOR[name]??.5);
@@ -71,8 +82,8 @@ const R=(()=>{
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,buf);
     const L=new Float32Array(ML*4),C=new Float32Array(ML*3);
     o.lights.slice(0,ML).forEach((l,i)=>{L.set([l.x,l.y,l.r,l.i],i*4);C.set(l.c||[1.05,1.05,.75],i*3)});
-    gl.uniform1f(U.t,o.t);gl.uniform1f(U.amb,o.amb);gl.uniform1f(U.fear,o.fear);gl.uniform1f(U.fade,o.fade);gl.uniform3fv(U.tint,o.tint);gl.uniform4fv(U.L,L);gl.uniform3fv(U.C,C);
+    gl.uniform1f(U.t,o.t);gl.uniform1f(U.amb,o.amb);gl.uniform1f(U.fear,o.fear);gl.uniform1f(U.fade,o.fade);gl.uniform3fv(U.tint,o.tint);gl.uniform4fv(U.L,L);gl.uniform3fv(U.C,C);gl.uniform4fv(U.B,o.beam||[0,0,0,0]);
     gl.drawArrays(gl.TRIANGLES,0,3);
   }
-  return {drawing,init,x,img,sprite,post,ok:!!gl,cv};
+  return {load,drawing,init,x,img,sprite,post,ok:!!gl,cv};
 })();

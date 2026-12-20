@@ -63,7 +63,43 @@ const Snd=(()=>{
     return g}
   function loop(name,v,time=.6){if(!ac)return;const g=loops[name]||(loops[name]=make(name));g.gain.cancelScheduledValues(ac.currentTime);g.gain.setTargetAtTime(v,ac.currentTime,time/3)}
   const quiet=(t=.1)=>Object.keys(loops).forEach(k=>loop(k,0,t));
-  const api={probe:n=>vb[n]?{sec:+vb[n].duration.toFixed(2),peak:+vb[n].getChannelData(0).reduce((a,b)=>Math.max(a,Math.abs(b)),0).toFixed(2)}:null,voice,hush,init,on,step,knock,click,crash,door,slap,scream,lullaby,heart,breath,loop,quiet,state:()=>ac&&ac.state};
-  for(const k of ['hush','step','knock','click','crash','door','slap','scream','lullaby','heart','breath']){const f=api[k];api[k]=(...a)=>{if(ac)f(...a)}}
+  // ---- 戦いの音 ----
+  const tone=(type,f0,f1,v,len,wet=0,delay=0)=>{const t=ac.currentTime+delay,o=ac.createOscillator(),g=gain(0);if(wet)g.connect(Snd.rev);o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+len);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);o.start(t);o.stop(t+len)};
+  const act={
+    swing(v=.5){burst(900,1.1,v*.5,.16);burst(2400,1.5,v*.2,.1,'bandpass',0,.03)},
+    hit(big){burst(big?150:210,1,big?1.5:1,.16,'lowpass');burst(1300,2,.5,.08);tone('triangle',big?150:210,50,big?.6:.4,.16)},
+    clang(){for(const f of [1870,2790,4130])tone('triangle',f,f*.985,.14,.5,1);burst(4200,5,.4,.06)},
+    hurt(){tone('sawtooth',210,60,.4,.3);burst(300,1,1.2,.2,'lowpass')},
+    jump(){burst(520,1,.16,.1)},dodge(){burst(700,.7,.35,.22)},
+    perfect(){for(const [f,d] of [[880,0],[1319,.05],[1760,.1]])tone('sine',f,f,.18,.6,1,d)},
+    solid(){tone('sine',330,660,.16,.22,1);burst(3000,4,.12,.12)},
+    vanish(){burst(1500,.6,.4,.6,'bandpass',1);tone('sine',420,70,.25,.6,1)},
+    slam(){burst(90,1,2,.35,'lowpass');burst(500,1,.6,.18);tone('sine',90,32,.9,.4)},
+    stagger(){tone('sawtooth',160,40,.35,.9,1);burst(800,1,.6,.5,'bandpass',1)},
+    pick(){tone('sine',660,660,.13,.18,1);tone('sine',990,990,.13,.3,1,.09)},
+    ring(on){if(on){for(let i=0;i<9;i++)for(const f of [1480,1870])tone('triangle',f,f,.035,.07,1,i*.07)}else burst(1200,3,.4,.06)},
+    shard(){burst(3600,5,.35,.12,'bandpass',1)},splash(){burst(700,.5,.9,.5,'bandpass',1);burst(250,.7,.8,.4,'lowpass')},
+    wail(len=1.8){scream({vol:.28,len,word:.5,pitch:250})},gust(){const t=ac.currentTime,g=gain(0),s=ac.createBufferSource();g.gain.linearRampToValueAtTime(0,t);g.gain.linearRampToValueAtTime(.7,t+.9);g.gain.linearRampToValueAtTime(0,t+3.6);s.buffer=noise;s.loop=true;s.connect(filt('bandpass',420,.8,g));s.start();s.stop(t+3.7)},
+    horn(){for(const f of [392,415])tone('square',f,f*.97,.1,.5,1)}};
+  // ---- 曲：都節音階と太鼓を、面ごとに組み替えてその場で鳴らす ----
+  let mu=null;const SC=[0,1,5,7,8,12,13,17];
+  function music(n,boss){if(!ac)return;if(mu){const m=mu;mu=null;clearInterval(m.id);m.g.gain.setTargetAtTime(0,ac.currentTime,.25)}if(!n)return;
+    const g=gain(0);g.gain.setTargetAtTime(boss?.75:.5,ac.currentTime,.5);const wet=ac.createGain();wet.gain.value=.5;g.connect(wet).connect(Snd.rev);
+    let seed=n*97+(boss?31:0);const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    const root=[0,0,38,36,41,39,37,43,34][n],bpm=(boss?[0,0,124,108,100,132,118,128,122]:[0,0,84,72,76,92,80,104,78])[n],sp=60/bpm/4;
+    const mel=Array.from({length:32},()=>rnd()<(boss?.42:.2)?SC[Math.floor(rnd()*SC.length)]:null),bass=Array.from({length:4},()=>[0,0,1,-4][Math.floor(rnd()*4)]);
+    const dr=Array.from({length:16},(_,i)=>i%8===0?1:boss?(i%4===2?.6:rnd()<.3?.35:0):(i===10&&rnd()<.6?.5:0));
+    const me=mu={g};let step=0,at=ac.currentTime+.15;const hz=k=>440*Math.pow(2,(k-69)/12);
+    const O=(type,f,v,t,len,dest)=>{const o=ac.createOscillator(),q=ac.createGain();o.type=type;o.frequency.value=f;q.gain.setValueAtTime(v,t);q.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(q).connect(dest||g);o.start(t);o.stop(t+len);return o};
+    const lp=filt('lowpass',boss?520:300,1,g);
+    const tick=()=>{if(ac.state!=='running'){at=Math.max(at,ac.currentTime+.1);return}if(at<ac.currentTime-.3)at=ac.currentTime+.05;while(at<ac.currentTime+.3){const b=step%16,bar=Math.floor(step/16);
+        const d=dr[b];if(d){const o=O('sine',120,.9*d,at,.32);o.frequency.setValueAtTime(130,at);o.frequency.exponentialRampToValueAtTime(44,at+.2)}
+        if(boss&&b%4===2){const s=ac.createBufferSource(),q=ac.createGain();s.buffer=noise;q.gain.setValueAtTime(.16,at);q.gain.exponentialRampToValueAtTime(.0001,at+.05);s.connect(q);q.connect(filt('highpass',5200,.5,g));s.start(at,rnd());s.stop(at+.06)}
+        if(b===0||boss&&b%4===0){O('sawtooth',hz(root+bass[bar%4]),boss?.3:.22,at,boss?sp*3.6:sp*15,lp)}
+        const m=mel[(step+(bar%4===3?5:0))%32];if(m!=null){const f=hz(root+24+m);O('triangle',f,.17,at,.9);O('sine',f*2.003,.06,at,.5)}
+        step++;at+=sp}};me.id=setInterval(tick,90);tick()}
+  const duck=on=>{if(out)out.gain.setTargetAtTime(on?.12:.8,ac.currentTime,.1)};
+  const api={music,duck,...act,probe:n=>vb[n]?{sec:+vb[n].duration.toFixed(2),peak:+vb[n].getChannelData(0).reduce((a,b)=>Math.max(a,Math.abs(b)),0).toFixed(2)}:null,voice,hush,init,on,step,knock,click,crash,door,slap,scream,lullaby,heart,breath,loop,quiet,state:()=>ac&&ac.state};
+  for(const k of [...Object.keys(act),'hush','step','knock','click','crash','door','slap','scream','lullaby','heart','breath']){const f=api[k];api[k]=(...a)=>{if(ac)f(...a)}}
   return api;
 })();

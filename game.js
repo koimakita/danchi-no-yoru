@@ -1,7 +1,7 @@
 // ==== 入力 ====
 const keys={l:false,r:false,a:false};let tapped=false;
 const KM={ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',' ':'a',e:'a',E:'a',Enter:'a'};
-addEventListener('keydown',e=>{const k=KM[e.key];if(!k||!ui.hidden)return;e.preventDefault();if(k==='a'&&!e.repeat)tapped=true;keys[k]=true});
+addEventListener('keydown',e=>{const k=KM[e.key];if(!k||!ui.hidden||!$('pick').hidden||!$('pause').hidden)return;e.preventDefault();if(k==='a'&&!e.repeat)tapped=true;keys[k]=true});
 addEventListener('keyup',e=>{const k=KM[e.key];if(k)keys[k]=false});
 addEventListener('blur',()=>{keys.l=keys.r=keys.a=false});
 const $=i=>document.getElementById(i),ui=$('ui'),sub=$('sub'),cap=$('cap'),mark=$('mark'),tip=$('tip'),bar=$('bar');
@@ -47,9 +47,9 @@ const SC={
 };
 function reset(name){
   const s=SC[name];
-  G={...G,name,s,lock:true,fade:0,amb:.35,tint:[1,1,1],fear:0,lights:[],spots:[],props:[],fgs:[],cam:0,camTo:null,hurry:false,shake:0,slit:null,chase:null,breath:null,
+  G={...G,name,s,act:null,lock:true,fade:0,amb:.35,tint:[1,1,1],fear:0,lights:[],spots:[],props:[],fgs:[],cam:0,camTo:null,hurry:false,shake:0,slit:null,chase:null,breath:null,
     p:{who:'father',x:300,dir:1,v:0,ph:0,show:true,pose:null,stam:1},girl:null,ghost:null,man:null,resc:null,tiles:[],cover:null,near:null};
-  mark.hidden=true;$('stage').classList.toggle('mid',name==='balcony');Snd.quiet(.3);
+  mark.hidden=true;Act.hud(false);Snd.music(null);$('stage').classList.toggle('mid',name==='balcony');Snd.quiet(.3);
 }
 const spot=(x,label,fn,o={})=>{const s={x,label,fn,r:75,y:430,...o};G.spots.push(s);return s};
 const drop=s=>{G.spots=G.spots.filter(q=>q!==s)};
@@ -217,13 +217,14 @@ async function ending(){
   Snd.scream({vol:.3,len:2.4,word:1,pitch:120});await wait(2.8);
   await say('あ。');await wait(.6);await say('お父さんだ。');
   Snd.lullaby(false);await wait(1.2);await fade(0,3.4);await wait(2);Snd.quiet(1);
-  $('msg').textContent='試作はここまでです。遊んでくれて、ありがとう。';$('go').textContent='もう一度';ui.hidden=false;G.run=false;G.done=true;
+  await clearStage(1);
 }
 async function over(s){const c=G.check;play(async()=>{G.lock=true;G.breath=G.chase=null;Snd.quiet(.05);Snd.scream({vol:.75,len:1.3,pitch:600});G.shake=14;G.fear=1;await wait(.35);G.fade=0;sub.textContent='';await wait(1.4);await caption(s,2);G.fails=(G.fails||0)+1;play(c)})}
 
 // ==== 毎フレームの更新 ====
 function update(dt){
   G.dt=dt;G.t+=dt;const p=G.p,s=G.s;
+  if(G.act){Act.update(dt);return flush()}
   if(!s)return flush();
   let mv=G.lock?0:(keys.r?1:0)-(keys.l?1:0);if(p.auto)mv=p.auto;
   let sp=p.who==='girl'?135:p.dash?430:G.hurry?300:190;
@@ -264,7 +265,8 @@ function flush(){const w=waiters;waiters=[];const e=epoch;for(const q of w){if(e
 const CY=941-VH;   // 絵の下側を映す
 function draw(){
   const x=R.x,s=G.s;x.setTransform(1,0,0,1,0,0);x.fillStyle='#000';x.fillRect(0,0,VW,VH);
-  if(!s){R.post({t:G.t,amb:0,fear:0,fade:0,tint:[1,1,1],lights:[]});return}
+  if(G.act)return Act.draw();
+  if(!s){const q=G.pic&&R.img[G.pic];if(q){const k=1+.03*Math.sin(G.t*.12),w=VW*k,h=w*q.height/q.width;x.drawImage(q,(VW-w)/2,(VH-h)/2,w,h)}R.post({t:G.t,amb:q?1:0,fear:0,fade:q?G.fade:0,tint:[1,1,1],lights:[]});return}
   const jx=(Math.random()-.5)*G.shake,jy=(Math.random()-.5)*G.shake,cx=G.cam+Math.sin(G.t*.5)*2+jx,cy=CY+Math.sin(G.t*.37)*1.5-2+jy;
   x.translate(-cx,-cy);
   const bg=R.img[s.bg];
@@ -302,14 +304,3 @@ function draw(){
   if(!bar.hidden){bar.firstElementChild.style.width=clamp(G.bar,0,1)*100+'%';bar.firstElementChild.style.background=G.p.tired||(G.breath&&G.breath.gasp>0)?'#a8483a':'#c9c48f'}
   $('bA').textContent=G.breath?'息':n?'調べる':'進む';
 }
-// ==== 起動 ====
-const SCENES=[living,balcony,night,corridor,ending];
-function fit(){const c=matchMedia('(pointer:coarse)').matches&&innerHeight>innerWidth;const w=Math.min(innerWidth,innerHeight*VW/VH),st=$('stage').style;st.width=w+'px';st.height=w*VH/VW+'px';st.top=c?'38%':'50%'}
-addEventListener('resize',fit);fit();
-let last=0;
-function frame(now){if(!G.run)return;const dt=Math.min(.05,(now-last)/1000);last=now;
-  for(let i=0;i<(G.speed||1);i++)update(dt);draw();requestAnimationFrame(frame)}
-function start(i=0){const o=G||{};G={t:0,run:true,speed:o.speed,auto:o.auto};ui.hidden=true;tapped=false;Snd.init();last=performance.now();play(SCENES[i]);requestAnimationFrame(frame)}
-G={t:0};
-R.ok?R.init().then(()=>{$('go').disabled=false;$('go').textContent='はじめる';$('go').onclick=()=>{const n=+new URLSearchParams(location.search).get('scene')||1;start(G.done?0:clamp(n,1,5)-1)}})
-  .catch(e=>{$('msg').textContent='表示できませんでした：'+(e.message||e);console.error(e)}):$('msg').textContent='このブラウザではWebGLが使えないため、表示できません。';
