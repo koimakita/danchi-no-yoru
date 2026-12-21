@@ -12,15 +12,14 @@ const LEFT={
     if(L.near>3.2)L.g=Math.min(1,L.g+dt*.22);
     if(L.g>.45)once(L,'b',()=>{murmur('……後ろに、誰か。',2.4);L.dir=p.dir});
     if(L.g>.45&&p.dir!==L.dir||L.g>=1){L.off=true;found(2);Snd.loop('static',0,.05);Snd.click();Snd.heart();G.fear=.5;spawn(async()=>{await wait(1.5);murmur('振り返っても、誰もいない。',2.6)})}},
-  back(A,L,x){const h=300,im=R.img.lf_tv,w=im.width*h/im.height,X=L.x-w/2,Y=FL-h+4;x.drawImage(im,X,Y,w,h);L.rect=[X+w*TVR[0],Y+h*TVR[1],w*TVR[2],h*TVR[3]]},
-  // 画面を描き終えてから、その画面自体をテレビに映す
+  back(A,L,x){const h=300,im=R.img.lf_tv,w=im.width*h/im.height,X=L.x-w/2,Y=FL-h+4;x.drawImage(im,X,Y,w,h);L.rect=[X+w*TVR[0],Y+h*TVR[1],w*TVR[2],h*TVR[3]];if(L.cv)x.drawImage(L.cv,...L.rect)},
+  // 画面を描き終えてから、その画面自体を作っておき、次のフレームでテレビの奥（人物より後ろ）に映す
   late(A,L,x,cx,cy){if(!L.rect)return;const [a,b,w,h]=L.rect,X=a-cx,Y=b-cy,c=L.cv||(L.cv=Object.assign(document.createElement('canvas'),{width:320,height:180})),q=c.getContext('2d');
     if(X>VW||X+w<0)return;q.globalAlpha=1;q.fillStyle='#050605';q.fillRect(0,0,320,180);
     if(L.on>0){const p=A.p,sx=clamp(p.x-cx-300,0,VW-600);q.drawImage(x.canvas,sx,290,600,337,0,0,320,180);
       if(L.g>0){const gx=(p.x-cx-sx-p.dir*95)*320/600;q.save();q.globalAlpha=L.g*.95;q.translate(gx,176);const i=R.img.wa1,s=132/i.height;q.scale(p.dir,1);q.filter='none';q.drawImage(i,-i.width*s/2,-132,i.width*s,132);q.restore()}
       q.fillStyle='rgba(120,150,120,.22)';q.fillRect(0,0,320,180);const n=1-L.on*.78;for(let i=0;i<420;i++){q.fillStyle=Math.random()<.5?`rgba(230,235,225,${n*.8})`:`rgba(0,0,0,${n*.8})`;q.fillRect(Math.random()*320,Math.random()*180,5,2)}
-      q.fillStyle='rgba(0,0,0,.25)';for(let i=0;i<180;i+=3)q.fillRect(0,i,320,1)}
-    x.drawImage(c,X,Y,w,h)},
+      q.fillStyle='rgba(0,0,0,.25)';for(let i=0;i<180;i+=3)q.fillRect(0,i,320,1)}},
   light:(A,L)=>L.on>0?[{x:L.x,y:FL-190,r:330,i:.75*L.on*(.85+.15*Math.random()),c:[.8,1.05,.95]}]:[]},
 
 3:{w:1700,   // アヒル：近づくと、いっせいにこちらを向く
