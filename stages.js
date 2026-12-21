@@ -6,12 +6,15 @@ const slamAt=(x,w=170,o={})=>aZone({x:x-w/2,y:0,w,h:FL,tell:.75,life:.25,...o});
 const bmove=(b,to,s)=>{const a=b.x;b.dir=aSgn(to-a);return b.go(s,k=>b.x=lerp(a,to,k*k*(3-2*k)))};
 const face=b=>b.dir=aSgn(Act.A.p.x-b.x);
 
+// 倒れてくる箪笥。k=0（天井ぎわ）→1（床）
+const tansu=(c,z,k)=>{const im=R.img.pb,h=im.height*z.w/im.width*1.1,y=lerp(-h,FL-h,k*k*k);c.drawImage(im,z.x,y,z.w,h)};
+
 const STAGES={
 2:{name:'隣の部屋',under:'#0d0f0b',loops:[['room',.04],['hum',.03]],
   intro:['……ここは、団地か？　いや、違う。','隣の部屋から、皿の割れる音がする。','足もとに、懐中電灯と、鉄パイプがあった。'],
   diary:['『隣の部屋が、毎晩うるさい。でも、隣はずっと空き部屋だ』'],
-  build(L){const A=L.A;A.len=8050;A.amb=.5;A.tint=[1.02,1,.86];A.lights=[300,1100,1900,2900,3700,4600,5500,6500,7500].map((x,i)=>({x,y:170,r:430,i:.6,fl:i%3===1}));
-    L.g(0,1560);L.g(1720,3050);L.g(3230,4500);L.g(4680,8050);
+  build(L){const A=L.A;A.len=12750;A.amb=.5;A.tint=[1.02,1,.86];A.lights=[300,1100,1900,2900,3700,4600,5500,6500,7500,8300,9100,10000,10900,11700,12400].map((x,i)=>({x,y:170,r:430,i:.6,fl:i%3===1}));
+    L.g(0,1560);L.g(1720,3050);L.g(3230,4500);L.g(4680,7900);L.g(8080,9300);L.g(9900,12750);
     L.tip(0,480,...CTRL);L.b(560);L.tip(480,330,'スペース長押しで、高く跳ぶ','「跳」を長く押すと、高く跳ぶ');
     L.e('walker',1060);L.tip(810,420,'X 長押し：照らす → 影が実体になったら Z：殴る','「灯」を押し続けて照らす → 実体になったら「殴」');
     L.h(1330,110);L.tip(1250,300,'割れた皿は、跳びこえる');
@@ -22,13 +25,21 @@ const STAGES={
     L.p(4480,480,200,{mv:[0,0,1]});L.e('walker',5000);L.e('walker',5230,FL,{dir:1});L.b(5450,90,90);L.p(5600,460,200);L.item('hp',5700,460);L.h(5600,200);L.e('mask',5950,380);L.e('hand',6050);
     L.deco('pe',1900,330);L.deco('pe',5150,330);L.deco('pb',3000,120);
     L.phone(6420,FL,'となりのおうち、けんかしてるね');
-    L.arena(6650,8050,A=>({name:'皿の夫婦',x:7650,y:FL,h:300,w:170,hp:330,pose:'b1',stunPose:'b5',dir:-1,hits:0,
+    // 奥の部屋：天井の女、倒れてくる箪笥、抜ける畳
+    L.at(6700,()=>murmur('畳が、赤い。……まだ、乾いていない。',2.8));L.stain(6850,120);L.stain(7060,70);L.deco('bl1',6930,120);L.tip(6700,700,'垂れた髪の下は通らない。離れて照らすと、落ちてくる');L.e('ceil',7300,400);
+    L.b(7560,90,90);L.e('walker',7750);L.deco('bl4',7480,300);
+    for(const x of [8330,8600,8870])L.at(x-190,()=>slamAt(x,150,{tell:.85,pre:tansu,snd:()=>{Snd.crash();const im=R.img.pb;A.deco.push({n:'pb',x,y:FL-3,h:im.height*150/im.width*1.1})},draw(){}}));L.stain(8600,90);L.e('hand',9000);L.e('ceil',9130,400);
+    L.phone(9230,FL,'いま、かべのむこうで、だれか、わらったよ');
+    L.p(9340,520,150,{crumble:true});L.p(9540,450,150,{crumble:true});L.p(9730,520,140,{crumble:true});
+    L.deco('bl2',9990,130);L.stain(10020,110);L.e('walker',10180);L.e('ceil',10420,400);L.b(10600,90,110);L.h(10740,130);L.p(10720,450,200);L.item('bat',10820,450);L.e('hand',10960);L.e('walker',11060,FL,{dir:1});L.deco('bl3',10540,140);L.item('hp',11130,FL);
+    L.phone(11220,FL,'お父さん。そのひとたち、もう、しんでるよ');
+    L.arena(11350,12750,A=>({name:'皿の夫婦',x:12350,y:FL,h:300,w:170,hp:330,pose:'b1',stunPose:'b5',dir:-1,hits:0,
       onReflect(){if(++this.hits>=3){this.hits=0;this.stun()}},
       intro:async b=>{await say('「出ていけ！」「そっちこそ！」','二人の声が、ひとつの体から聞こえる。');A.tipLock=true;tip.textContent='飛んでくる皿は、殴って打ち返せる';spawn(async()=>{await wait(6);tip.textContent='';A.tipLock=false})},
       async ai(b){const p=A.p,r=b.rage();face(b);b.pose='b1';await b.wait(r?.45:.75);const q=Math.random();
         if(q<.5||!b.n){b.n=1;for(let i=0;i<(r?5:3);i++){face(b);b.pose='b2';await b.wait(r?.34:.5);b.pose='b3';Snd.swing(.6);const a=Math.abs(p.x-b.x);aShot({x:b.x+b.dir*90,y:b.y-250,vx:b.dir*clamp(a*1.05,260,820),vy:-150,g:560,k:'plate',r:18,refl:true});if(r&&i%2)aShot({x:b.x+b.dir*90,y:b.y-95,vx:b.dir*520,vy:0,k:'plate',r:18,refl:true});await b.wait(.28)}}
-        else if(q<.8){b.pose='b4';const x=clamp(p.x,6800,7900);await bmove(b,x-aSgn(x-b.x)*110,.7);b.pose='b4';await b.wait(.35);b.pose='b5';Snd.slam();G.shake=12;Act.strike(b,{x:b.x-150,y:b.y-190,w:300,h:190});aShock(b.x-60,-1);aShock(b.x+60,1);await b.wait(r?.8:1.3)}
-        else{b.pose='b1';await bmove(b,p.x<7350?7750:6950,1.1);if(r){for(let i=0;i<4;i++){slamAt(6800+i*330+aRnd(-60,60),130,{draw:(x,z,a)=>{x.fillStyle=`rgba(240,235,222,${a})`;for(let k=0;k<6;k++)x.fillRect(z.x+k*22,z.y+((k*97+z.t*1500)%600),16,7)},snd:Snd.crash});await b.wait(.22)}}}},
+        else if(q<.8){b.pose='b4';const x=clamp(p.x,11500,12600);await bmove(b,x-aSgn(x-b.x)*110,.7);b.pose='b4';await b.wait(.35);b.pose='b5';Snd.slam();G.shake=12;Act.strike(b,{x:b.x-150,y:b.y-190,w:300,h:190});aShock(b.x-60,-1);aShock(b.x+60,1);await b.wait(r?.8:1.3)}
+        else{b.pose='b1';await bmove(b,p.x<12050?12450:11650,1.1);if(r){for(let i=0;i<4;i++){slamAt(11500+i*330+aRnd(-60,60),130,{draw:(x,z,a)=>{x.fillStyle=`rgba(240,235,222,${a})`;for(let k=0;k<6;k++)x.fillRect(z.x+k*22,z.y+((k*97+z.t*1500)%600),16,7)},snd:Snd.crash});await b.wait(.22)}}}},
       outro:()=>say('急に、静かになった。','……本当は、どちらも「行かないで」と言っていたのか。')}))}},
 
 3:{name:'地下の受水槽',under:'#070d0e',loops:[['drone',.06],['wind',.05]],
@@ -36,10 +47,16 @@ const STAGES={
   diary:['『水道から、女の人の声がする。あの子の名前を呼んでいる』','『あの子だけは、渡さない』'],
   start(A){A.water={y:700,lo:700,hi:510,sp:9}},
   tick(A,dt){const w=A.water,q=A.t%w.sp/w.sp;if(!A.bossWater){const up=q>.45&&q<.9;const to=up?w.hi:w.lo;w.y+=clamp(to-w.y,-95*dt,95*dt)}
-    const ph=A.t%4.6;for(const z of A.elec){z.on=ph>3.2;z.tell=ph>2.3&&!z.on;if(z.on&&A.p.x>z.a&&A.p.x<z.b&&A.p.y>565)Act.hurt({x:(z.a+z.b)/2})}},
+    const ph=A.t%4.6;for(const z of A.elec){z.on=ph>3.2;z.tell=ph>2.3&&!z.on;if(z.on&&A.p.x>z.a&&A.p.x<z.b&&A.p.y>565)Act.hurt({x:(z.a+z.b)/2})}
+    for(const j of A.jets){const q=(A.t+j.o*1.05)%3.2;j.k=q<1.1?1:0;j.tell=q>2.3;if(j.k&&Act.hit({x:j.x-30,y:FL-330,w:60,h:330},Act.pbox()))Act.hurt({x:j.x},{push:260});if(j.k&&!j.was&&Math.abs(A.p.x-j.x)<700)Snd.splash();j.was=j.k}},
+  front(A,x){for(const j of A.jets){if(Math.abs(j.x-A.cam-640)>900)continue;x.fillStyle='#2a1a18';x.fillRect(j.x-34,FL-12,68,14);x.fillStyle='#090505';x.fillRect(j.x-24,FL-9,48,6);
+      const h=j.k?330:j.tell?26:0;if(!h)continue;if(j.k){const g=x.createLinearGradient(0,FL,0,FL-h);g.addColorStop(0,'rgba(96,10,12,.75)');g.addColorStop(.6,'rgba(96,10,12,.35)');g.addColorStop(1,'rgba(96,10,12,0)');x.fillStyle=g;x.beginPath();x.moveTo(j.x-12,FL-6);x.quadraticCurveTo(j.x-14,FL-h*.5,j.x-46,FL-h);x.lineTo(j.x+46,FL-h);x.quadraticCurveTo(j.x+14,FL-h*.5,j.x+12,FL-6);x.fill()}
+      x.lineCap='round';for(let i=0;i<(j.k?85:9);i++){   // 一粒ずつ噴き上がって、外へ落ちる
+        const a=(i*.618+A.t*(1.1+i%5*.13))%1,d=((i*37%41)/41-.5)*2,H=h*(j.k?.72+(i*13%29)/29*.4:1.5),y=t=>FL-8-H*4*t*(1-t),X=t=>j.x+d*(8+t*t*(j.k?95:26)),b=Math.max(0,a-.045);
+        x.strokeStyle=i%6?`rgba(${100+i%4*22},14,16,.85)`:'rgba(214,105,92,.7)';x.lineWidth=1.5+i%4*1.3;x.beginPath();x.moveTo(X(b),y(b));x.lineTo(X(a),y(a));x.stroke()}}},
   back(A,x){for(const z of A.elec||[]){x.strokeStyle=z.on?'#e6fbff':z.tell?'#8fd3e0':'#31474b';x.lineWidth=z.on?5:2;for(let n=0;n<(z.on?3:1);n++){x.beginPath();for(let a=z.a;a<=z.b;a+=26)x.lineTo(a,592-n*9+(z.on||z.tell?Math.random()*-24:0));x.stroke()}}},
-  build(L){const A=L.A;A.len=8300;A.amb=.46;A.tint=[.82,1.02,1.02];A.elec=[{a:2450,b:3150},{a:5150,b:5800}];A.lights=[500,1500,2600,3900,5200,6300,7500].map((x,i)=>({x,y:150,r:420,i:.55,c:[.7,1.05,1],fl:i%2===0}));
-    L.g(0,1400);L.g(1560,3300);L.g(3480,4700);L.g(4900,8300);
+  build(L){const A=L.A;A.len=13100;A.amb=.46;A.tint=[.82,1.02,1.02];A.elec=[{a:2450,b:3150},{a:5150,b:5800},{a:10080,b:10860}];A.lights=[500,1500,2600,3900,5200,6300,7500,8400,9400,10400,11300,12100,12800].map((x,i)=>({x,y:150,r:420,i:.55,c:[.7,1.05,1],fl:i%2===0}));
+    L.g(0,1400);L.g(1560,3300);L.g(3480,4700);L.g(4900,7900);L.g(8060,9000);L.g(9900,13100);
     L.tip(150,500,'水につかると、動きが重くなる。満ち引きを見る');L.deco('pd',420,150);L.b(760,100,100);L.e('hand',1050);L.e('walker',1250);
     L.p(1420,480,160);L.b(1750,110,110);L.p(1950,390,180);L.item('bat',2040,390);L.e('walker',2150);
     L.tip(2250,900,'水に電気が流れる。光ったら、足場の上へ');L.p(2430,470,170);L.p(2680,410,170);L.p(2930,470,190);L.e('mask',2800,330);
@@ -47,9 +64,17 @@ const STAGES={
     L.e('hand',3950);L.e('hand',4120);L.b(4250,100,110);L.p(4400,350,180);L.p(4640,330,170,{mv:[0,60,4]});L.item('diary',4480,350);L.e('walker',4550);
     L.p(5080,480,150);L.p(5300,400,170);L.p(5560,470,170);L.e('mask',5450,320);L.e('rain',6050);L.tip(5900,450,'傘は正面から通らない。かわして、背後へ');L.e('hand',6250);L.item('hp',6350,FL);
     L.deco('pe',900,430);L.deco('pe',2250,430);L.deco('pe',3850,430);L.deco('pe',6150,430);
-    L.phone(6600,FL,'おふろのそこに、だれかいるの');
-    for(const x of [7080,7420,7760])L.p(x,455,200);
-    L.arena(6850,8250,A=>({name:'水底の女',x:7550,y:FL+10,h:330,w:130,hp:360,pose:'b1',stunPose:'b5',dir:-1,ghost:true,lite:0,under:false,
+    L.phone(6600,FL,'お父さん、そっちのおみず、まっかだよ');
+    // 赤い水路：水たまりの顔、破れた管、動く足場、電気
+    L.at(6760,()=>murmur('……水じゃ、ない。',2.4));L.stain(6900,110);L.deco('bl3',6860,140);L.tip(6760,640,'水たまりが足もとに来たら、跳ぶかかわす。照らすと出てくる');L.e('pud',7300);L.b(7480,100,100);L.e('pud',7760);
+    L.stain(8130,80);for(const [x,o] of [[8260,0],[8440,1],[8620,2]])A.jets.push({x,o});L.tip(8080,420,'噴き出す水は、止んだすきに通りぬける');L.e('hand',8820);
+    L.phone(8920,FL,'したから、だれかが、よんでる');
+    L.p(9050,500,160,{mv:[0,55,3.6]});L.p(9310,440,160,{mv:[60,0,4]});L.p(9600,480,170,{mv:[0,60,3.4]});L.e('mask',9480,260);
+    L.p(10060,470,170);L.p(10310,400,170);L.p(10570,460,190);L.e('pud',10450);L.item('bat',10390,400);
+    L.deco('bl2',10980,130);L.stain(11000,120);L.e('rain',11100);L.b(11230,100,100);L.e('pud',11400);L.item('hp',11330,FL);
+    L.phone(11520,FL,'おふろのそこに、だれかいるの');
+    for(const x of [11880,12220,12560])L.p(x,455,200);
+    L.arena(11650,13050,A=>({name:'水底の女',x:12350,y:FL+10,h:330,w:130,hp:360,pose:'b1',stunPose:'b5',dir:-1,ghost:true,lite:0,under:false,
       hb(){return this.under?{x:0,y:-9e3,w:1,h:1}:Act.box(this)},
       onLight(dt){if(this.under&&!this.down){this.lite+=dt;if(this.lite>(Save.d.easy?.5:.7)){this.lite=0;this.under=false;this.stun()}}},   // 引きずり出したら、殴れるように浮かせる
       stunT:Save.d.easy?4.5:3.2,
@@ -62,12 +87,12 @@ const STAGES={
         return ''},
       intro:async()=>{A.bossWater=true;A.elec=[];await Promise.all([tween(1.6,k=>A.water.y=lerp(A.water.y,525,k)),say('水の底に、長い髪が広がっている。')]);await say('……こっちを、見ている。');A.tipLock=true;tip.textContent='水に沈んだ影を照らすと、引きずり出せる';if(Save.d.easy)A.tipLock=false;else spawn(async()=>{await wait(6);tip.textContent='';A.tipLock=false})},
       tick(dt){const to=this.down?0:this.under?205:0;this.sink=(this.sink||0)+clamp(to-(this.sink||0),-600*dt,420*dt);this.y=FL+10+(this.sink||0);if(this.under)this.solid=-1},
-      async ai(b){const p=A.p,r=b.rage();b.act='';b.under=true;b.lite=0;b.pose='b1';await bmove(b,clamp(p.x+aRnd(-140,140),6980,8120),r?1:1.6);face(b);aZone({x:b.x-70,y:300,w:140,h:300,tell:.6,life:.2,snd:Snd.splash});await b.wait(.6);b.under=false;b.solid=1.5;
+      async ai(b){const p=A.p,r=b.rage();b.act='';b.under=true;b.lite=0;b.pose='b1';await bmove(b,clamp(p.x+aRnd(-140,140),11780,12920),r?1:1.6);face(b);aZone({x:b.x-70,y:300,w:140,h:300,tell:.6,life:.2,snd:Snd.splash});await b.wait(.6);b.under=false;b.solid=1.5;
         const q=Math.random();
-        if(q<.4){b.act='arm';b.pose='b1';await b.wait(.5);face(b);b.pose='b4';Snd.scream({vol:.25,len:.9,pitch:360});b.touch=true;const x0=b.x,x1=clamp(b.x+b.dir*430,6950,8150);await b.go(.5,k=>{b.x=lerp(x0,x1,k);Act.strike(b,{x:b.x+(b.dir>0?0:-210),y:FL-160,w:210,h:130})});await b.wait(r?.7:1.1)}
+        if(q<.4){b.act='arm';b.pose='b1';await b.wait(.5);face(b);b.pose='b4';Snd.scream({vol:.25,len:.9,pitch:360});b.touch=true;const x0=b.x,x1=clamp(b.x+b.dir*430,11750,12950);await b.go(.5,k=>{b.x=lerp(x0,x1,k);Act.strike(b,{x:b.x+(b.dir>0?0:-210),y:FL-160,w:210,h:130})});await b.wait(r?.7:1.1)}
         else if(q<.75){b.act='drop';b.pose='b3';await b.wait(.6);for(let i=0;i<(r?5:3);i++){aShot({x:p.x+aRnd(-160,160),y:-30,vx:0,vy:160,g:420,k:'drop',r:15});await b.wait(.28)}await b.wait(.8)}
-        else{b.pose='b3';Snd.splash();await b.wait(.5);const el={a:6850,b:8250};A.elec=[el];await b.wait(.1);A.t=Math.ceil(A.t/4.6)*4.6+(Save.d.easy?1.2:1.8);b.pose='b1';await b.wait(Save.d.easy?3.5:2.9);A.elec=[]}
-        if(r&&A.en.filter(e=>e.type==='hand'&&!e.dead).length<2){const h=Act.mk('hand',b.x<7550?8100:7000,FL,{nod:true,awake:true});A.en.push(h)}
+        else{b.pose='b3';Snd.splash();await b.wait(.5);const el={a:11650,b:13050};A.elec=[el];await b.wait(.1);A.t=Math.ceil(A.t/4.6)*4.6+(Save.d.easy?1.2:1.8);b.pose='b1';await b.wait(Save.d.easy?3.5:2.9);A.elec=[]}
+        if(r&&A.en.filter(e=>e.type==='hand'&&!e.dead).length<2){const h=Act.mk('hand',b.x<12350?12900:11800,FL,{nod:true,awake:true});A.en.push(h)}
         await b.wait(.5)},
       outro:async()=>{spawn(()=>tween(2,k=>A.water.y=lerp(525,720,k)));A.elec=[];await say('水が、ひいていく。','底に、小さな子どもの髪どめが落ちていた。','……娘のだ。妻が、毎朝とめていた。')}}))}},
 
