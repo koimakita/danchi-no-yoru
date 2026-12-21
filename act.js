@@ -310,6 +310,7 @@ const Act=(()=>{
     if(A.dark!=null){const g=x.createLinearGradient(0,A.dark-130,0,A.dark+40);g.addColorStop(0,'#0000');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(cx-20,A.dark-130,VW+40,1400);x.fillStyle='#050308';for(let i=0;i<26;i++){const q=cx+i*52,h=60+40*Math.sin(A.t*3+i*1.9);x.beginPath();x.moveTo(q-20,A.dark+20);x.quadraticCurveTo(q+Math.sin(A.t*2+i)*18,A.dark-h,q+20,A.dark+20);x.fill()}}
     x.restore();lf?.late?.(A,A.L,x,cx,cy);
     if(A.flip>0){x.save();x.globalCompositeOperation='copy';const k=1-2*A.flip;x.translate(0,VH/2);x.scale(1,Math.abs(k)<.04?.04:k);x.translate(0,-VH/2);x.drawImage(x.canvas,0,0);x.restore()}
+    if(A.cut){const im=R.img[A.cut.img];if(im){const k=1.02+.3*Math.min(1,(G.t-A.cut.t)/1.2)**2,w=VW*k,h=w*im.height/im.width;x.fillStyle='#000';x.fillRect(0,0,VW,VH);x.drawImage(im,(VW-w)/2+jx,(VH-h)/2+jy,w,h);mark.hidden=true;R.post({t:G.t,amb:.95,fear:.3,fade:G.fade,tint:[1,1,1],lights:[]});return}}   // 一枚絵
     // 光
     const fy=y=>A.flip>.5?VH-y:y,sx=q=>q-cx,L=[{x:sx(p.x),y:fy(p.y-95-cy),r:300,i:.5,c:[1,.95,.82]}];
     if(lf)for(const q of lf.light(A,A.L))L.push({...q,x:sx(q.x),y:fy(q.y-cy)});
@@ -320,7 +321,8 @@ const Act=(()=>{
     for(const z of A.zones)if(L.length<11)L.push({x:sx(z.x+z.w/2),y:fy(z.y+z.h/2-cy),r:Math.max(150,Math.min(330,z.w)),i:.6,c:[1.3,.45,.3]});
     for(const e of A.en)if((e.type==='pud'||e.type==='ceil')&&!e.dead&&L.length<11&&on(e.x-150,300))L.push({x:sx(e.x),y:fy(e.y-(e.type==='pud'?60:130)-cy),r:190,i:.42,c:e.type==='pud'?[1.3,.6,.55]:[1,.95,.9]});
     for(const f of A.phones)if(!f.used&&L.length<12&&on(f.x-200,400))L.push({x:sx(f.x),y:fy(f.y-110-cy),r:190,i:.7,c:[.8,1.1,.75]});
-    if(A.boss&&!A.boss.dead&&L.length<12)L.push({x:sx(A.boss.x),y:fy(A.boss.y-A.boss.h*.6-cy),r:330,i:.42*(A.boss.alpha??1),c:[1,.95,1.05]});
+    if(A.boss&&!A.boss.dead&&!(A.boss.vis&&A.boss.trick)&&L.length<12)L.push({x:sx(A.boss.x),y:fy(A.boss.y-A.boss.h*.6-cy),r:330,i:.42*(A.boss.alpha??1),c:[1,.95,1.05]});
+    if(A.boss?.vis&&!A.boss.trick&&!A.boss.dead&&L.length<12)L.push({x:sx(A.boss.x),y:fy(A.boss.y-70-cy),r:210,i:.55*(A.boss.alpha??1),c:[1.1,1,.9]});
     if(A.flashL&&A.flashL.t>0&&L.length<12)L.push({x:sx(A.flashL.x),y:fy(A.flashL.y-cy),r:200,i:.8*A.flashL.t/.12,c:[1.2,1.05,.8]});
     const beam=p.st==='light'?[sx(p.x+p.dir*46),fy(p.y-128-cy),p.dir,1.55*(p.bat<20?.7+.3*Math.random():1)]:null;
     R.post({t:G.t,amb:A.amb,fear:G.fear,fade:G.fade,tint:A.tint,lights:L,beam});
@@ -345,12 +347,12 @@ const Act=(()=>{
   function hair(x,e){const k=e.st==='go'?clamp(e.t<.3?e.t/.09:1-(e.t-.3)/.4,0,1):.12+.05*Math.sin(G.t*30);x.strokeStyle='#08070a';x.lineCap='round';const top=e.y-40,len=(FL-top)*k;
     for(let i=0;i<22;i++){const a=(i/21-.5)*76,w=Math.sin(G.t*9+i*1.7)*7*k;x.lineWidth=2+(i*7%5);x.beginPath();x.moveTo(e.x+a*.45,top);x.quadraticCurveTo(e.x+a+w,top+len*.5,e.x+a*.8-w,top+len*(.8+.2*((i*13%10)/10)));x.stroke()}}
   function enemy(x,e){if(e.type==='pud'&&!e.dead){x.fillStyle='rgba(120,12,14,.8)';x.beginPath();x.ellipse(e.x,e.y+3,88+4*Math.sin(G.t*5),9,0,0,7);x.fill();x.strokeStyle='rgba(235,120,105,.6)';x.lineWidth=1.5;x.beginPath();x.ellipse(e.x,e.y+2,60+14*Math.sin(G.t*3),4,0,0,7);x.stroke()}
-    if(e.type==='ceil'&&!e.fell&&!e.dead&&e.st!=='idle')hair(x,e);const faint=e.ghost&&e.solid<=0&&!e.dead,n=e.pose;if(!n)return;let al=(e.alpha??1)*(e.dead&&!e.boss?Math.max(0,1-e.t/.5):1)*(faint?(e.boss?.74:.5)+.1*Math.sin(G.t*5+e.x):1);
+    if(e.type==='ceil'&&!e.fell&&!e.dead&&e.st!=='idle')hair(x,e);const faint=e.ghost&&e.solid<=0&&!e.dead,n=e.pose;if(!n)return;let al=(e.alpha??1)*(e.dead&&!e.boss?Math.max(0,1-e.t/.5):1)*(faint?(e.trick&&e.vis?.95:e.vis||(e.boss?.74:.5))+.1*Math.sin(G.t*5+e.x):1);
     const j=e.flash>0?rnd(-5,5)+(e.boss?-(A.p.x>e.x?1:-1)*8*e.flash/.14:0):0;if(!e.K.fly&&!e.nosh&&al>.2){x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(e.x,(e.gy??e.y)+2,e.w*.7,8,0,0,7);x.fill()}
     if(e.spin&&e.st==='go'){x.save();x.translate(e.x,e.y);x.scale(Math.cos(e.spin),1);R.sprite(n,0,0,e.h,{alpha:al});x.restore()}
     else{if(e.seen==null&&e.x>A.cam-20&&e.x<A.cam+VW+20&&!e.boss){e.seen=G.t;if(e.ghost)fx('ring',e.x,e.y-e.h*.5,{life:.6})}const ap=e.seen!=null?clamp((G.t-e.seen)/.7,0,1):1,still=!e.dead&&(e.st==='idle'||!e.st||e.boss);
       const sq=still?1+Math.sin(G.t*(e.boss?1.6:2.3)+e.x*.01)*(e.boss?.009:.014):1;
-      R.sprite(e.dead&&e.type==='walker'?'wa5':n,e.x+j,e.y+3,e.vh||e.h,{dir:(e.front?1:e.dir)*(e.face||1),alpha:al*(e.ghost?.35+.65*ap:1),sway:(faint?5:e.sway||0)+(e.ghost?14*(1-ap):0),t:G.t,rot:e.rot||0,sq,tone:A.tone})}
+      R.sprite(e.dead&&e.type==='walker'?'wa5':n,e.x+j,e.y+3,e.vh||e.h,{dir:(e.front?1:e.dir)*(e.face||1),alpha:al*(e.ghost?.35+.65*ap:1),sway:(faint?5:e.sway||0)+(e.ghost?14*(1-ap):0),t:G.t,rot:e.rot||0,sq,tone:e.vis&&!e.trick?null:A.tone})}
     if(e.flash>0){x.save();x.globalCompositeOperation='lighter';R.sprite(n,e.x+j,e.y+3,e.vh||e.h,{dir:(e.front?1:e.dir)*(e.face||1),alpha:.4*e.flash/.14});x.restore()}
     if(e.ghost&&e.solid>0&&!e.boss){x.globalAlpha=.8;x.fillStyle='#efe6b0';x.fillRect(e.x-28,e.y-e.h-16,56*clamp(e.solid/4,0,1),3);x.globalAlpha=1}}
   function drawZone(x,z){const k=clamp(z.t/z.tell,0,1);if(!z.on){if(z.pre)z.pre(x,z,k);const a=.16+.34*k*(.6+.4*Math.sin(G.t*22)),g=x.createLinearGradient(0,z.y,0,z.y+z.h);g.addColorStop(0,'rgba(255,96,60,0)');g.addColorStop(1,`rgba(255,96,60,${a})`);x.fillStyle=g;x.fillRect(z.x,z.y,z.w,z.h);x.fillStyle='rgba(255,150,110,.85)';if(z.h>z.w)x.fillRect(z.x+z.w/2*(1-k),z.y+z.h-4,z.w*k,4);else x.fillRect(z.x,z.y+z.h-4,z.w*k,4)}

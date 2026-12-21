@@ -182,15 +182,28 @@ const STAGES={
     L.e('doll',4250);L.e('doll',4700,FL,{dir:1});L.b(4950,120,80);L.p(5190,470,180,{mv:[40,0,3]});L.item('hp',5480,FL);L.e('rain',5750);L.e('doll',6100);L.e('mask',6250,340);
     for(const x of [250,1100,2350,3350,4100,5050,6500])L.deco('pe',x,560);L.deco('pd',700,210);L.deco('pd',3900-300,210);L.deco('pd',6380,210);
     L.phone(6780,FL,'その人、お母さんのまねっこ、じょうずなの');
-    L.arena(7000,8500,A=>{const X=[7230,7750,8270];const bs={name:'女優',x:7750,y:FL,h:310,w:110,hp:420,pose:'b1',stunPose:'b6',dir:-1,ghost:true,lite:0,
+    L.arena(7000,8500,A=>{const X=[7230,7750,8270];const bs={name:'女優',x:7750,y:-500,h:310,w:110,hp:420,pose:'b1',stunPose:'b6',dir:-1,ghost:true,vis:.94,lite:0,
       onLight(dt){if(this.trick&&!this.down){this.lite+=dt;if(this.lite>.35){this.lite=0;this.trick=false;this.stun()}}},
-      intro:async()=>{await say('「ようこそ。お席は、あなたの分しかないの」','「帰り道なんて、台本にはないわ」');A.tipLock=true;tip.textContent='分身にまぎれたら、影の落ちている本物を照らす';spawn(async()=>{await wait(7);tip.textContent='';A.tipLock=false})},
-      async ai(b){const p=A.p,r=b.rage();b.trick=false;b.nosh=false;face(b);b.pose='b1';b.solid=Math.max(b.solid,0);await b.wait(r?.4:.7);const q=b.n=(b.n||0)+1;
+      // 天井から落ちてきて、折れた足で起き上がる
+      async fall(b,x,s){b.x=x-140;b.pose='b4';b.rot=1.5;b.nosh=true;await s(.26,k=>b.y=lerp(-160,FL,k*k));b.y=FL;b.x=x;b.rot=0;b.nosh=false;b.pose='bc1';Snd.slam();Snd.crunch();G.shake=16;for(let i=0;i<14;i++)aFx('ink',x+aRnd(-50,50),FL-20,{vx:aRnd(-260,260),vy:aRnd(-420,-80),life:.9,r:aRnd(3,7)});A.stains.push({x,y:FL,r:95,t:A.t,q:.4})},
+      // 痙攣：関節がばらばらの向きへ跳ねる
+      async fit(b,sec,w){let t=0,k=0;while(t<sec){const d=.05+Math.random()*.13;b.pose='bc'+(1+(k=(k+1+(Math.random()*3|0))%4));b.rot=aRnd(-.07,.07);if(Math.random()<.6)Snd.crunch();G.shake=Math.max(G.shake,2.5);if(Math.random()<.3)aFx('ink',b.x+aRnd(-70,70),FL-aRnd(15,70),{vx:aRnd(-120,120),vy:aRnd(-200,-40),life:.6,r:aRnd(2,5)});await w(d);t+=d;if(Math.random()<.22){const q=.16+Math.random()*.2;await w(q);t+=q}}b.rot=0},
+      async rise(b,w){await b.fit(b,.7,w);b.pose='b3';Snd.crunch();await w(.25);b.pose='b1';Snd.crunch();await w(.2)},
+      tick(){if(this.down){if((this.ft=(this.ft||0)-G.dt)<0){this.ft=aRnd(.06,.22);this.pose='bc'+(1+(Math.random()*4|0));if(Math.random()<.35)Snd.crunch()}}},
+      // 屋上から、悲鳴をあげて落ちてくる → 痙攣 → そのまま戦いへ
+      intro:async b=>{b.nosh=true;b.pose='b4';murmur('……上だ。',1.4);Snd.scream({vol:.22,len:2.2,pitch:620,far:1});await wait(1);
+        A.cut={img:'cut6',t:G.t};Snd.scream({vol:.6,len:1.9,pitch:700});G.fear=1;await wait(1.15);A.cut=null;Snd.shard();G.shake=10;for(let i=0;i<16;i++)aFx('dust',b.x+aRnd(-90,90),aRnd(0,60),{vx:aRnd(-120,120),vy:aRnd(200,600),life:.8});
+        await b.fall(b,b.x,tween);b.pose='bc1';await wait(.7);await b.fit(b,2.4,wait);b.pose='b3';Snd.crunch();await wait(.4);b.pose='b1';Snd.crunch();await wait(.3);
+        murmur('「……ようこそ。お席は、あなたの分しか、ないの」',3.2);A.tipLock=true;tip.textContent='分身にまぎれたら、影の落ちている本物を照らす';spawn(async()=>{await wait(7);tip.textContent='';A.tipLock=false})},
+      async ai(b){const p=A.p,r=b.rage();b.trick=false;b.nosh=false;face(b);b.pose='b1';b.rot=0;b.y=FL;b.solid=Math.max(b.solid,0);await b.wait(r?.4:.7);const q=b.n=(b.n||0)+1;
         if(q%4===0){ // 分身
           await b.go(.4,k=>b.alpha=1-k);const s=[...X].sort(()=>Math.random()-.5);b.x=s[0];b.lite=0;b.trick=true;const cl=s.slice(1).map(x=>{const c=Act.mk('walker',x,FL,{type:'clone',K:{},h:310,w:110,hp:999,ghost:false,nod:true,awake:true,nosh:true,arm:true,pose:'b2',onLight(dt){this.lt=(this.lt||0)+dt;if(this.lt>.3&&!this.dead){Act.kill(this);slamAt(this.x,190,{tell:.5})}}});A.en.push(c);return c});
           try{b.pose='b2';await b.go(.4,k=>b.alpha=k);await b.wait(r?2.1:2.8);b.trick=false;for(const c of cl)if(!c.dead){aShot({x:c.x,y:FL-200,vx:0,vy:0,k:'orb',r:22,home:300,life:3});}await b.wait(.3)}finally{cl.forEach(c=>{if(!c.dead){c.dead=true;c.t=0}});b.alpha=1;b.trick=false}}
-        else if(q%4===1){for(let n=0;n<(r?2:1);n++){face(b);b.pose='b3';await b.wait(.55);b.pose='b4';Snd.scream({vol:.28,len:.8,pitch:470});const x0=b.x,x1=clamp(b.x+b.dir*620,7080,8420);await b.go(.5,k=>{b.x=lerp(x0,x1,k);Act.strike(b,{x:b.x+(b.dir>0?0:-170),y:FL-215,w:170,h:150})});b.pose='b1';await b.wait(.35)}b.solid=1.6;await b.wait(r?.7:1.1)}
+        else if(q%4===1){for(let n=0;n<(r?2:1);n++){face(b);b.pose='b3';await b.wait(.55);b.pose='b4';Snd.scream({vol:.28,len:.8,pitch:470});const x0=b.x,x1=clamp(b.x+b.dir*620,7080,8420);await b.go(.5,k=>{const q=Math.min(1,Math.ceil(k*7)/7);b.x+=(lerp(x0,x1,q)-b.x)*.45;b.rot=Math.sin(k*44)*.07;Act.strike(b,{x:b.x+(b.dir>0?0:-170),y:FL-215,w:170,h:150})});b.rot=0;b.pose='b1';await b.wait(.35)}b.solid=1.6;await b.wait(r?.7:1.1)}
         else if(q%4===2){for(let i=0;i<(r?4:3);i++){b.pose='b2';face(b);await b.wait(.35);b.pose='b5';for(const a of [-.16,.1,.36])aShot({x:b.x+b.dir*70,y:b.y-200,vx:b.dir*480*Math.cos(a),vy:480*Math.sin(a),k:'plate',r:15,refl:true});Snd.swing(.5);await b.wait(.4)}b.solid=1.2;await b.wait(.6)}
+        else if(b.n%8===3){   // 照明の輪の中へ、自分が落ちてくる
+          b.pose='b2';await b.go(.35,k=>b.alpha=1-k);const sp={x0:p.x,x:p.x,boss:true,h:0};A.spotl=[sp];b.y=-400;b.nosh=true;
+          try{await b.go(r?1.2:1.5,k=>{sp.x+=(p.x-sp.x)*.08;sp.x0=sp.x;sp.h=k*.5});const x=clamp(sp.x,7080,8420);slamAt(x,170,{tell:.5,snd:null,draw(){}});await b.wait(.26);b.alpha=1;await b.fall(b,x,b.go);b.solid=2.4;await b.wait(r?1:1.5);await b.rise(b,b.wait)}finally{A.spotl=[];b.y=FL;b.alpha=1;b.rot=0;b.nosh=false}}
         else{b.pose='b2';const sp={x0:p.x,x:p.x,boss:true,h:0};A.spotl=[sp];try{await b.go(r?1.5:1.9,k=>{sp.x+=(p.x-sp.x)*.07;sp.x0=sp.x;sp.h=k*.5});for(let i=0;i<3;i++){aShot({x:sp.x+(i-1)*95,y:-30-i*30,vx:0,vy:100,g:900,k:'lamp',r:22})}await b.wait(.8)}finally{A.spotl=[]}
           if(r&&A.en.filter(e=>e.type==='doll'&&!e.dead).length<1)A.en.push(Act.mk('doll',p.x<7750?8400:7100,FL,{nod:true,awake:true}));await b.wait(.4)}},
       outro:()=>say('「……ひとりくらい、拍手してくれても、よかったのに」','幕が、ひとりでに下りた。','妻の歌った子守唄と、この女の歌は、最後の一節だけが違っていた。')};return bs})}},

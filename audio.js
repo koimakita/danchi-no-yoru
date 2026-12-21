@@ -76,6 +76,7 @@ const Snd=(()=>{
     solid(){tone('sine',330,660,.16,.22,1);burst(3000,4,.12,.12)},
     vanish(){burst(1500,.6,.4,.6,'bandpass',1);tone('sine',420,70,.25,.6,1)},
     slam(){burst(90,1,2,.35,'lowpass');burst(500,1,.6,.18);tone('sine',90,32,.9,.4)},
+    crunch(){for(let i=0;i<4;i++)burst(1500+i*420,3,.55-i*.08,.035,'bandpass',0,i*.045);burst(240,1,.8,.12,'lowpass')},   // 骨の鳴る音
     stagger(){tone('sawtooth',160,40,.35,.9,1);burst(800,1,.6,.5,'bandpass',1)},
     pick(){tone('sine',660,660,.13,.18,1);tone('sine',990,990,.13,.3,1,.09)},
     ring(on){if(on){for(let i=0;i<9;i++)for(const f of [1480,1870])tone('triangle',f,f,.035,.07,1,i*.07)}else burst(1200,3,.4,.06)},
