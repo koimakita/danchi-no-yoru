@@ -36,7 +36,7 @@ const R=(()=>{
   const got={};let cur=null;
   async function load(name){
     if(!PACKS[name])await (got[name]??=new Promise((ok,ng)=>{const s=document.createElement('script');s.src='pack/'+name+'.js';s.onload=ok;s.onerror=()=>{delete got[name];s.remove();ng(Error('絵の読み込みに失敗しました（'+name+'）'))};document.head.append(s)}));
-    if(load.done[name])return;const stage=/^s\d$/.test(name),P=PACKS[name];
+    if(load.done[name])return;const stage=/^s\d+$/.test(name),P=PACKS[name];
     if(stage){load.done[cur]=false;cur=name;if(load.done.story){for(const k in PACKS.story.img)delete img[k];load.done.story=false}}   // 使わない絵は手放す（スマホのメモリ対策）
     await Promise.all(Object.entries(P.img).map(([k,s])=>new Promise((ok,ng)=>{const i=new Image();i.onload=()=>{img[k]=i;ok()};i.onerror=()=>ng(Error(k));i.src=s})));
     Object.assign(ANCHOR,P.anchor);Object.assign(REL,P.rel);load.done[name]=true}

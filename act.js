@@ -278,7 +278,7 @@ const Act=(()=>{
   // ---- 描画 ----
   function draw(){
     const x=R.x,p=A.p,I=R.img,jx=(Math.random()-.5)*G.shake,jy=(Math.random()-.5)*G.shake;x.setTransform(1,0,0,1,0,0);x.fillStyle='#000';x.fillRect(0,0,VW,VH);
-    const wantB=I.bgb?(A.vert?A.camY<-2400:A.sp?(A.sp.on||A.sp.done):SET?.[A.n]&&A.cam>SET[A.n].at-700)?1:0:0;A.bgm=clamp((A.bgm||0)+(wantB-(A.bgm||0))*.04,0,1);if(Math.abs(wantB-A.bgm)<.01)A.bgm=wantB;
+    const wantB=I.bgb?(A.vert?A.camY<-2400:A.bgAt?A.cam>A.bgAt-300:A.sp?(A.sp.on||A.sp.done):SET?.[A.n]&&A.cam>SET[A.n].at-700)?1:0:0;A.bgm=clamp((A.bgm||0)+(wantB-(A.bgm||0))*.04,0,1);if(Math.abs(wantB-A.bgm)<.01)A.bgm=wantB;
     for(const [bg,al] of [[I.bg,1],[I.bgb,A.bgm]]){if(!bg||al<=0)continue;x.globalAlpha=al;const bh=A.vert?VH*1.25:VH*1.1,bw=bg.width*bh/bg.height,bx=A.cam*A.bgk+jx*.5-(A.sp?.on?A.sp.X*A.bgk:0),by=A.vert?A.camY*.5:18;
     const f0=Math.floor(bx/bw),r0=A.vert?Math.floor(by/bh):0;
     for(let r=r0;r<=r0+(A.vert?1:0);r++)for(let i=f0;i*bw<bx+VW;i++){x.save();x.translate(i*bw-bx,r*bh-by);if(i&1){x.translate(bw,0);x.scale(-1,1)}if(r&1){x.translate(0,bh);x.scale(1,-1)}x.drawImage(bg,0,0,bw+1,bh+1);x.restore()}}x.globalAlpha=1;
@@ -310,11 +310,12 @@ const Act=(()=>{
     if(A.dark!=null){const g=x.createLinearGradient(0,A.dark-130,0,A.dark+40);g.addColorStop(0,'#0000');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(cx-20,A.dark-130,VW+40,1400);x.fillStyle='#050308';for(let i=0;i<26;i++){const q=cx+i*52,h=60+40*Math.sin(A.t*3+i*1.9);x.beginPath();x.moveTo(q-20,A.dark+20);x.quadraticCurveTo(q+Math.sin(A.t*2+i)*18,A.dark-h,q+20,A.dark+20);x.fill()}}
     x.restore();lf?.late?.(A,A.L,x,cx,cy);
     if(A.flip>0){x.save();x.globalCompositeOperation='copy';const k=1-2*A.flip;x.translate(0,VH/2);x.scale(1,Math.abs(k)<.04?.04:k);x.translate(0,-VH/2);x.drawImage(x.canvas,0,0);x.restore()}
-    if(A.cut){const im=R.img[A.cut.img];if(im){const k=1.02+.3*Math.min(1,(G.t-A.cut.t)/1.2)**2,w=VW*k,h=w*im.height/im.width;x.fillStyle='#000';x.fillRect(0,0,VW,VH);x.drawImage(im,(VW-w)/2+jx,(VH-h)/2+jy,w,h);mark.hidden=true;R.post({t:G.t,amb:.95,fear:.3,fade:G.fade,tint:[1,1,1],lights:[]});return}}   // 一枚絵
+    if(A.cut){const im=R.img[A.cut.img];if(im){const k=1.02+(A.cut.slow?(A.cut.z||0):.3*Math.min(1,(G.t-A.cut.t)/1.2)**2),w=VW*k,h=w*im.height/im.width;x.fillStyle='#000';x.fillRect(0,0,VW,VH);x.drawImage(im,(VW-w)/2+jx,(VH-h)/2+jy,w,h);mark.hidden=true;R.post({t:G.t,amb:.95,fear:.3,fade:G.fade,tint:[1,1,1],lights:[]});return}}   // 一枚絵
     // 光
     const fy=y=>A.flip>.5?VH-y:y,sx=q=>q-cx,L=[{x:sx(p.x),y:fy(p.y-95-cy),r:300,i:.5,c:[1,.95,.82]}];
     if(lf)for(const q of lf.light(A,A.L))L.push({...q,x:sx(q.x),y:fy(q.y-cy)});
     if(A.sp?.on&&A.sp.T.light)for(const q of A.sp.T.light(A,A.sp.S,A.sp.X))if(L.length<11)L.push({...q,x:sx(q.x),y:fy(q.y-cy)});
+    if(A.D.lightsX)for(const q of A.D.lightsX(A))L.push({...q,x:sx(q.x),y:fy(q.y-cy)});
     if(A.n===7&&typeof STORM!=='undefined')for(const q of STORM.light(A))L.push({...q,x:sx(q.x),y:fy(q.y-cy)});
     for(const q of A.lights)if(L.length<11&&on(q.x-q.r,q.r*2))L.push({...q,x:sx(q.x),y:fy(q.y-cy),i:q.i*(q.fl?(.85+.15*Math.sin(A.t*19+q.x)):1)});
     for(const s of A.shots)if(L.length<11)L.push({x:sx(s.x),y:fy(s.y-cy),r:110,i:.8,c:s.mine?[1.2,1.1,.7]:s.c||[.9,.85,1.1]});
@@ -329,7 +330,8 @@ const Act=(()=>{
     mark.hidden=true}
   function dad(x,p){const mv=Math.abs(p.vx)>30,f=Math.floor(p.ph);let n,o={dir:p.dir,alpha:1},y=p.y;
     if(p.inv>0&&p.st!=='hurt'&&Math.floor(G.t*16)%2&&p.hp>0)o.alpha=.45;
-    if(p.st==='down')n='dm7';else if(p.st==='hurt')n='dm6';else if(p.st==='dodge'){n='dm5'}
+    if(p.under){n='dm5';o.alpha=.8}
+    else if(p.st==='down')n='dm7';else if(p.st==='hurt')n='dm6';else if(p.st==='dodge'){n='dm5'}
     else if(p.st==='atk')n=p.air?'da7':p.combo===2?(p.t<.15?'da4':'da5'):p.t<.07?'da1':p.combo?'da3':'da2';
     else if(!p.on)n=p.vy<80?'dm3':'dm4';
     else if(mv&&p.st!=='light')n='dr'+(f%6+1);
@@ -379,23 +381,25 @@ const Act=(()=>{
     else if(i.k==='bat'){x.fillStyle='#c9a13c';x.fillRect(-9,-15,18,30);x.shadowBlur=0;x.fillStyle='#2c2b2a';x.fillRect(-9,-3,18,18);x.fillStyle='#d9d4c0';x.fillRect(-4,-19,8,5)}
     else{x.rotate(-.12);x.fillStyle='#e6dcb8';x.fillRect(-16,-21,32,42);x.shadowBlur=0;x.strokeStyle='#5b5348';x.lineWidth=1.5;for(let k=-12;k<=12;k+=6){x.beginPath();x.moveTo(k,-16);x.lineTo(k,14-(k+12)%9);x.stroke()}}
     x.restore()}
-  return {build,update,draw,hud,fx,text,shot,zone,shock,ring,hurt,strike,dmg,mk,box,hit,camera,pbox,rnd,sgn,kill,maxHp,maxBat,get A(){return A},set A(v){A=v}}
+  return {KIND,AI,walk,stain,build,update,draw,hud,fx,text,shot,zone,shock,ring,hurt,strike,dmg,mk,box,hit,camera,pbox,rnd,sgn,kill,maxHp,maxBat,get A(){return A},set A(v){A=v}}
 })();
 
 // ==== 面の進行 ====
+// 遊ぶ順番。病院は、あとから足したので内部の番号が10
+const ORDER=[1,2,3,4,5,6,10,7,8],nth=n=>'一二三四五六七八九'[ORDER.indexOf(n)];
 async function runStage(n,cp=0,retry){
   const e=epoch,D=STAGES[n];G={...G,name:'act',s:null,act:null,lock:true,fade:0,fear:0,shake:0,cover:null,chase:null,breath:null,slit:null};Snd.quiet(.5);Snd.music(null);bar.hidden=true;mark.hidden=true;$('stage').classList.remove('mid');Act.hud(false);
   tip.textContent='読み込み中……';await R.load('common');await R.load('s'+n);if(e!==epoch)throw CANCEL;tip.textContent='';
   const A=Act.build(n);G.act=A;A.tone={c:R.img.bg?R.avg(R.img.bg):'#222',a:.2};if(cp){const f=A.phones[cp-1];A.cp=cp;A.p.x=f.x;A.p.y=f.y;A.phones.slice(0,cp).forEach(q=>q.used=true);A.tr=A.tr.filter(t=>t.x>f.x);A.en=A.en.filter(q=>A.vert?q.y<f.y-40:q.x>f.x+250);A.safe=[f.x,f.y]}
   A.told=retry||n>2;D.start?.(A);Act.camera(0,true);for(const [k,v] of D.loops||[])Snd.loop(k,v);
-  if(!cp&&!retry&&!D.calm)await caption('第'+'一二三四五六七八'[n-1]+'夜　'+D.name,1.8);
-  Act.hud(true);await fade(1,.8);if(!cp&&!retry&&D.intro)await say(...D.intro);Snd.music(D.calm?null:n,false);G.lock=false;
+  if(!cp&&!retry&&!D.calm)await caption('第'+nth(n)+'夜　'+D.name,1.8);
+  Act.hud(true);await fade(1,.8);if(!cp&&!retry&&D.intro)await say(...D.intro);Snd.music(D.calm||D.mute?null:n,false);G.lock=false;
   await until(()=>A.clear);await wait(.6);await fade(0,1.2);if(D.calm)return endMemory();await clearStage(n)}
 async function clearStage(n){
-  G.lock=true;Act.hud(false);Snd.music(null);Snd.quiet(.6);const first=Save.d.clear<n;Save.d.clear=Math.max(Save.d.clear,n);Save.put();
+  G.lock=true;Act.hud(false);Snd.music(null);Snd.quiet(.6);const first=n===10?Save.d.hosp!=='seen':Save.d.clear<n;if(n===10)Save.d.hosp='seen';else Save.d.clear=Math.max(Save.d.clear,n);Save.put();
   if(n===8)return finale();
-  G.act=null;G.s=null;await caption('第'+'一二三四五六七八'[n-1]+'夜　越えた',1.4);
+  G.act=null;G.s=null;await caption('第'+nth(n)+'夜　越えた',1.4);
   if(first){const pool=Object.keys(UPS).filter(k=>!(Save.d.up[k]>=(k==='step'||k==='heal'?1:k==='hp'?3:2)));const k=await pick(pool.sort(()=>Math.random()-.5).slice(0,3));Save.d.up[k]=(Save.d.up[k]||0)+1;Save.put()}
-  play(()=>n===4?runMemory():runStage(n+1))}
+  play(()=>n===4?runMemory():n===6?runHospital():runStage(n===10?7:n+1))}
 async function pick(ks){const b=$('pick');b.innerHTML='<p>ひとつ、持っていく</p>';let got=null;for(const k of ks){const q=document.createElement('button');q.innerHTML=`<strong>${UPS[k][0]}</strong><span>${UPS[k][1]}</span>`;q.onclick=()=>{got=k};b.append(q)}b.hidden=false;b.querySelector('button').focus();if(G.auto)got=ks[0];
   try{await until(()=>got)}finally{b.hidden=true}Snd.pick();return got}

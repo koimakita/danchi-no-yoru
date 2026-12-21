@@ -284,7 +284,7 @@ async function lastLight(A,b){
   bar.hidden=true;tip.textContent='';A.tipLock=false;b.hp=0;Act.kill(b);await b.wait(1)}
 
 async function finale(){
-  const all=[2,3,4,5,6,7,8].every(n=>Save.d.diary.includes(n)),A=G.act;tip.textContent='';
+  const all=[2,3,4,5,6,7,8,10].every(n=>Save.d.diary.includes(n)),A=G.act;tip.textContent='';
   G.act=null;G.s=null;G.tint=[1,1,1];const ep=epoch;await R.load('end');if(ep!==epoch)throw CANCEL;await wait(.6);sub.textContent='';
   await caption('四〇三号室',1.8);Snd.knock();await wait(1.6);
   await say('「……お父さん？」','「ただいま」って、言って。');
@@ -292,5 +292,5 @@ async function finale(){
   if(all){Snd.lullaby(false);await say('ただいま。','……おかえり、お父さん。','朝だった。窓の外では、もう誰も叫んでいない。','妻の日記を、最後まで、娘に読んで聞かせた。','茶碗は、二つ。','三つ目は、洗って、棚のいちばん前に置いた。','いつ帰ってきても、いいように。')}
   else{await say('「ただいま」','……おかえり、お父さん。','娘は、うれしそうに茶碗を並べた。');Snd.lullaby(true);await say('ひとつ。ふたつ。……みっつ。','「お父さん。……うしろのひとも、すわって」')}
   await fade(0,2.6);G.pic=null;Save.put();
-  await caption(all?'終　「二人の朝」':'終　「三つ目の茶碗」',2.6);if(!all)await caption(`妻の日記　${Save.d.diary.length}／7枚`,2.2);
-  Snd.quiet(1);title(all?'全八夜、越えました。遊んでくれて、ありがとう。':'日記を七枚そろえると、別の朝が来ます。');G.run=false;G.done=true}
+  await caption(all?'終　「二人の朝」':'終　「三つ目の茶碗」',2.6);if(!all)await caption(`妻の日記　${Save.d.diary.length}／8枚`,2.2);
+  Snd.quiet(1);title(all?'全九夜、越えました。遊んでくれて、ありがとう。':'日記を八枚そろえると、別の朝が来ます。');G.run=false;G.done=true}
