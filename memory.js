@@ -3,7 +3,7 @@
 // 行為・声・人影は、絵でも音でも台詞でも出さない
 const SONG=[64,67,69,72,69,67,64,62,64,67,64,62,60,62,64,60];
 STAGES[9]={name:'押し入れ',under:'#0a0705',calm:true,loops:[['room',.03]],
-  intro:['傘の下に、小さな戸が、開いていた。','……押し入れだ。奥が、見えないくらい広い。','俺のほうが、小さくなったのか。'],
+  intro:['女の傘を持ち上げると、下に、小さな戸があった。','……押し入れだ。奥が、見えないくらい広い。','俺のほうが、小さくなったのか。'],
   start(A){A.m={t:0,sx:120,off:0,ring:0,n:98,ct:0,sg:0,si:0,girl:8330,g:0,still:0,push:0,man:null}},
   caught(A,s){const m=A.m;if(m.cg)return;m.cg=true;spawn(async()=>{G.lock=true;A.p.vx=0;Snd.heart();await fade(0,.35);A.p.x=m.sx;A.p.y=FL;A.p.vx=A.p.vy=0;A.p.st='free';m.man=null;m.still=0;m.hold=1.2;await wait(.5);await fade(1,.5);G.lock=false;m.cg=false;murmur(s,2.4)})},
   // 光の線：ふすまの隙間。[場所, ずれ]
@@ -59,7 +59,7 @@ async function runMemory(){const e=epoch;G={...G,name:'memo',s:null,act:null,loc
   if(q===1){Save.d.memo=Save.d.memo||'skip';Save.put();play(()=>runStage(5));return}
   play(()=>runStage(9))}
 async function endMemory(){Act.hud(false);Snd.quiet(.5);Save.d.memo='seen';Save.put();G.act=null;G.s=null;G.pic='m9_end';G.fade=0;G.lock=true;Snd.lullaby(false);await fade(1,2.4);
-  await say('「もう、いいよ」','ふすまが開いて、朝になっていた。','冷めたごはんを、ふたりで食べた。','「いないなんて言って、ごめんね」','母親は、生きるために、そうするしかなかった。……あの子は、それも知っていた。');
-  await fade(0,2);G.pic=null;await caption('傘の下で待っていたのは、客ではなく、朝だった',2.6);play(()=>runStage(5))}
+  await say('「もう、いいよ」','ふすまが開いて、朝になっていた。','母親が、帰ってきていた。……本当は、帰れなかった朝に。','「いないなんて言って、ごめんね」','冷めたごはんを、ふたりで食べた。','あの子が本当に見つけられたのは、三日あと。……ちゃんと、生きていた。');
+  await fade(0,2);G.pic=null;await caption('母親が待っていたのは、客ではなく、帰る朝だった',2.6);play(()=>runStage(5))}
 async function ask(t,s,o){const b=$('pick');b.innerHTML='';const h=document.createElement('p');h.textContent=t;const d=document.createElement('p');d.className='note';d.textContent=s;b.append(h,d);let got=null;o.forEach((l,i)=>{const q=document.createElement('button');q.innerHTML='<strong></strong>';q.firstChild.textContent=l;q.onclick=()=>{got=i};b.append(q)});b.hidden=false;b.querySelector('button').focus();if(G.auto)got=0;
   try{await until(()=>got!=null)}finally{b.hidden=true}return got}

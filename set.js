@@ -42,7 +42,7 @@ const SET={
 4:{at:5720,w:3300,name:'傘の行列',
   init(A,X,L,S){L.g(X,X+3300);S.m=[];for(let i=0;i<14;i++)S.m.push({x:X+380+i*200+(i%3)*30,k:i%3,ph:i*.6});S.st='walk';S.t=0;S.n=0;
     for(let x=X+300;x<X+3300;x+=800)A.lights.push({x,y:150,r:380,i:.4})},
-  start(A,S){murmur('喪服の人たちが、傘を低くさして、歩いていく。',2.6);spawn(async()=>{await wait(1.5);A.tipLock=true;tip.textContent='鈴が鳴ったら、止まる。動けば、気づかれる';await wait(4);tip.textContent='';A.tipLock=false})},
+  start(A,S){murmur('葬式の列だ。……誰の葬式か、誰も知らないみたいだ。',2.6);spawn(async()=>{await wait(1.5);A.tipLock=true;tip.textContent='鈴が鳴ったら、止まる。動けば、気づかれる';await wait(4);tip.textContent='';A.tipLock=false})},
   tick(A,S,dt,X){const p=A.p;S.t+=dt;
     if(S.st==='walk'){for(const m of S.m)m.x+=55*dt;if(S.t>(S.n?3+((S.n*7)%3):4)){S.st='bell';S.t=0;Snd.note(83,.12,1.4)}}
     else if(S.st==='bell'){for(const m of S.m)m.x+=55*dt*(1-S.t/.9);if(S.t>.9){S.st='stop';S.t=0;S.seen=null}}
@@ -84,10 +84,10 @@ const SET={
 8:{at:3500,w:3000,name:'写真の廊下',
   init(A,X,L,S){L.g(X,X+3000);S.ph=[];for(let i=0;i<9;i++)S.ph.push({x:X+380+i*290,y:260+(i%2)*40,k:i%3,lit:0});L.h(X+1200,100);L.h(X+2200,100);
     for(let x=X+200;x<X+3000;x+=650)A.lights.push({x,y:160,r:360,i:.35,c:[1,.9,.6]})},
-  start(A,S){murmur('写真が、並んでいる。……顔が、見えない。',2.6);spawn(async()=>{await wait(1.6);A.tipLock=true;tip.textContent='写真を照らす';await wait(3);tip.textContent='';A.tipLock=false})},
+  start(A,S){murmur('家族の写真だ。……妻の顔が、思い出せない。',2.6);spawn(async()=>{await wait(1.6);A.tipLock=true;tip.textContent='写真を照らす';await wait(3);tip.textContent='';A.tipLock=false})},
   tick(A,S,dt,X){const p=A.p;for(const f of S.ph){if(p.st==='light'&&Math.abs(f.x-(p.x+p.dir*220))<200&&(f.x-p.x)*p.dir>0){if(f.lit<1&&f.lit+dt*.8>=1){Snd.solid();Act.fx('ring',f.x,f.y-60,{life:.5})}f.lit=Math.min(1,f.lit+dt*.8)}}
     S.all=S.ph.filter(f=>f.lit>=1).length;
-    if(!S.turn&&p.x>X+2850){S.turn=true;spawn(async()=>{G.lock=true;murmur(S.all>=6?'……みんな、笑っていた。':'……思い出せない顔が、ある。',2.4);for(let i=0;i<30;i++){A.flip=Math.sin(i/30*Math.PI)*.5;await wait(.03)}A.flip=0;G.lock=false;S.done=true})}},
+    if(!S.turn&&p.x>X+2850){S.turn=true;spawn(async()=>{G.lock=true;murmur(S.all>=6?'……そうだ。こんなふうに、笑う人だった。':'……まだ、思い出せない。',2.4);for(let i=0;i<30;i++){A.flip=Math.sin(i/30*Math.PI)*.5;await wait(.03)}A.flip=0;G.lock=false;S.done=true})}},
   back(A,S,x,X){for(const f of S.ph){const n=f.k===2?'sp8c':'sp8'+'ab'[f.k];x.save();SP_.spr(n,f.x,f.y,140,{fill:'#3a2c20'});if(f.lit<1){x.globalAlpha=.55*(1-f.lit);x.fillStyle='#0b0810';x.fillRect(f.x-50,f.y-120,100,100)}x.restore()}}}};
 
 // 7面（縦の面）は、場所を移らずに、登っている途中で雷が来る

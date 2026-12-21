@@ -67,7 +67,7 @@ async function living(){
   let food=false,pic=false,bowl=false;
   const a=spot(L1.kitchen,'惣菜を出す',async()=>{drop(a);food=true;Snd.step();await say('半額のコロッケと、ポテトサラダ。……今日も、数字の話しかされなかったな。')});
   const b=spot(L1.girl-150,'絵を見る',async()=>{pic=true;drop(b);await say('何を描いてるんだ？','うちの家族。');await look('family','俺と、お前と……。','……この、首の長い人は？','お母さん。');unlook()},{y:585,r:90,mx:L1.girl-60});
-  const c=spot(L1.table-70,'食卓を見る',async()=>{bowl=true;drop(c);await say('茶碗が、三つ並んでいる。','うちは、二人なのに。')},{y:560});
+  const c=spot(L1.table-70,'食卓を見る',async()=>{bowl=true;drop(c);await say('茶碗が、三つ並んでいる。','妻がいなくなって、四年。うちは、もう二人なのに。')},{y:560});
   // 左の小ネタ：玄関ののぞき穴。のぞくたびに、外の様子が変わる
   let pn=0;const peep=spot(175,'のぞき穴をのぞく',async()=>{pn++;Snd.step();
     if(pn===1)await look('peep1','廊下だ。誰もいない。');
@@ -147,7 +147,7 @@ async function night(){
   let lit=false,fut=false,dia=false;
   const a=spot(L3.lamp[0],'明かりをつける',async()=>{drop(a);lit=true;Snd.click();lamp.i=.95;G.amb=.34;G.tint=[1,1,.95];Snd.loop('hum',.035);await wait(.5);
     const f=spot(L3.futon+60,'娘の布団を見る',async()=>{drop(f);fut=true;G.p.pose='n_shock';await say('いない。……まだ、あたたかい。');G.p.pose=null},{y:600});
-    const d=spot(L3.closet+150,'押し入れの日記を読む',async()=>{drop(d);dia=true;G.p.pose='n_shock';await say('妻の日記だ。失踪してから、一度も開けなかった。','『また呼ばれた。あの声を聞くと、とてもうれしくなる』','『今夜、会いに行こうと思う』','……同じだ。娘も、同じ顔で笑っていた。');G.p.pose=null},{y:420})});
+    const d=spot(L3.closet+150,'押し入れの日記を読む',async()=>{drop(d);dia=true;G.p.pose='n_shock';await say('妻の日記だ。四年前にいなくなってから、一度も開けなかった。','『また、呼ばれた。あの声を聞くと、うれしくなる。……それが、こわい』','『今夜、会いに行こうと思う』','そこから先が、破り取られている。','……同じだ。娘も、あの声に、返事をしていた。');G.p.pose=null},{y:420})});
   await until(()=>lit&&fut&&dia&&!G.lock);
   await wait(1);G.lock=true;Snd.click();lamp.i=.2;await wait(.12);lamp.i=.9;await wait(.7);Snd.click();lamp.i=0;Snd.loop('hum',0,.05);G.amb=.1;G.tint=[.7,.85,1.2];
   await wait(1.2);return hunt(moon);
@@ -209,7 +209,7 @@ async function ending(){
   await tween(2.5,k=>{G.ghost.alpha=.95*k;if(k>.3)G.p.pose='n_shock'});Snd.lullaby(true);Snd.loop('drone',.12,2);
   await say('お父さん。お母さん、帰ってきたんだよ。','なんで、入れてあげないの？');
   G.p.pose=null;G.p.auto=1;await until(()=>G.p.x>7700);G.p.auto=0;G.p.pose='n_shock';
-  await say('あの夜、妻は出ていった。俺は、追わなかった。');
+  await say('四年前、妻に「声が聞こえる」と言われた。','俺は、「疲れてるんだ、寝ろ」と答えた。','その夜、妻は出ていった。……俺は、追わなかった。');
   tip.textContent='スペース：代わりに行く';tapped=false;await until(()=>tapped||G.auto);tapped=false;tip.textContent='';
   G.p.pose='n_brave';await say('……この子は、行かせない。','俺が行く。');G.p.dir=-1;G.p.pose='n_bye';await wait(.4);await say('……ごめんな。おやすみ。');G.p.pose=null;G.p.dir=1;
   G.p.auto=1;await until(()=>G.p.x>7860);G.p.auto=0;

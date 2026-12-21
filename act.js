@@ -133,7 +133,7 @@ const Act=(()=>{
   // 影に光・打撃を当てる
   function light(e,dt){e.litNow=true;e.lit+=dt*(1+.45*up('lens'));if(e.onLight)e.onLight(dt);if(e.ghost&&e.lit>.38){if(e.solid<=0){Snd.solid();fx('ring',e.x,e.y-e.h/2,{life:.4})}e.solid=4}}
   function dmg(e,d,o={}){if(e.dead)return false;const p=A.p;
-    if(e.ghost&&e.solid<=0&&!o.any){if(!A.told){A.told=true;murmur('手ごたえがない。……照らさないと、触れないのか。',3)}Snd.swing(.2);return false}
+    if(e.ghost&&e.solid<=0&&!o.any){if(!A.told){A.told=true;murmur('手ごたえがない。……照らして、ちゃんと見ないと、触れないのか。',3)}Snd.swing(.2);return false}
     if(e.type==='rain'&&e.guard&&!o.any&&(p.x-e.x)*e.dir>0){Snd.clang();fx('spark',e.x+e.dir*50,e.y-120);p.vx=-e.dir*-260;return false}
     if(e.arm&&!o.any){Snd.clang();fx('spark',e.x,e.y-120);return false}
     d*=e.mul??1;e.hp-=d;if(e.minHp&&e.hp<e.minHp)e.hp=e.minHp;e.flash=.14;A.stop=Math.max(A.stop,e.boss?(o.big?.07:.045):(o.big?.08:.055));G.shake=Math.max(G.shake,o.big?7:3);(e.mul<.5?Snd.clang:Snd.hit)(o.big);
