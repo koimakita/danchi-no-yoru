@@ -42,13 +42,23 @@ const R=(()=>{
     Object.assign(ANCHOR,P.anchor);Object.assign(REL,P.rel);load.done[name]=true}
   load.done={};
   // 足元(x,y)を基準に、高さhで描く。元の絵は右向き
-  function sprite(name,px,py,h,{dir=1,alpha=1,sway=0,t=0,rot=0,sq=1}={}){
+  // tone:{c,a} を渡すと、場の色をうすく乗せ、足元を暗くする（背景になじませる）
+  const off=document.createElement('canvas'),oc=off.getContext('2d');
+  function sprite(name,px,py,h,{dir=1,alpha=1,sway=0,t=0,rot=0,sq=1,tone=null}={}){
     const i=img[name];if(!i||alpha<=0)return;h*=REL[name]||1;const s=h/i.height,w=i.width*s,ax=-w*(ANCHOR[name]??.5);
+    const paint=(c,ox,oy)=>{if(!sway)c.drawImage(i,ox,oy,w,h);
+      else{const n=48,sh=i.height/n;for(let k=0;k<n;k++){const u=1-k/n;c.drawImage(i,0,k*sh,i.width,sh+.6,ox+Math.sin(t*1.6+u*4)*sway*u,oy+k*h/n,w,h/n+.8)}}};
     x.save();x.globalAlpha=alpha;x.translate(px,py);x.rotate(rot);x.scale(dir,sq);
-    if(!sway)x.drawImage(i,ax,-h,w,h);
-    else{const n=48,sh=i.height/n;for(let k=0;k<n;k++){const u=1-k/n;x.drawImage(i,0,k*sh,i.width,sh+.6,ax+Math.sin(t*1.6+u*4)*sway*u,-h+k*h/n,w,h/n+.8)}}
+    if(!tone)paint(x,ax,-h);
+    else{const pd=Math.ceil(sway)+2,W=Math.ceil(w)+pd*2,H=Math.ceil(h)+2;if(off.width<W)off.width=W;if(off.height<H)off.height=H;
+      oc.globalCompositeOperation='source-over';oc.globalAlpha=1;oc.clearRect(0,0,W,H);paint(oc,pd,1);
+      oc.globalCompositeOperation='source-atop';oc.globalAlpha=tone.a;oc.fillStyle=tone.c;oc.fillRect(0,0,W,H);
+      oc.globalAlpha=1;const g=oc.createLinearGradient(0,H*.7,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.5)');oc.fillStyle=g;oc.fillRect(0,H*.7,W,H*.3);
+      x.drawImage(off,0,0,W,H,ax-pd,-h-1,W,H)}
     x.restore();
   }
+  // 絵の平均の色（人物を場になじませる色）
+  function avg(i){const c=document.createElement('canvas');c.width=c.height=8;const d=c.getContext('2d');d.drawImage(i,0,0,8,8);const a=d.getImageData(0,0,8,8).data;let r=0,g=0,b=0;for(let k=0;k<a.length;k+=4){r+=a[k];g+=a[k+1];b+=a[k+2]}const n=a.length/4;return `rgb(${r/n|0},${g/n|0},${b/n|0})`}
   // 娘のクレヨン画。kind: 'family'（居間） / 'taken'（廊下で拾う） / 'back'（その裏）
   function drawing(c,kind){
     c.classList.toggle('peep',kind.startsWith('peep'));
@@ -92,5 +102,5 @@ const R=(()=>{
     gl.uniform1f(U.t,o.t);gl.uniform1f(U.amb,o.amb);gl.uniform1f(U.fear,o.fear);gl.uniform1f(U.fade,o.fade);gl.uniform3fv(U.tint,o.tint);gl.uniform4fv(U.L,L);gl.uniform3fv(U.C,C);gl.uniform4fv(U.B,o.beam||[0,0,0,0]);
     gl.drawArrays(gl.TRIANGLES,0,3);
   }
-  return {load,drawing,init,x,img,sprite,post,ok:!!gl,cv};
+  return {load,drawing,init,x,img,sprite,avg,post,ok:!!gl,cv};
 })();
