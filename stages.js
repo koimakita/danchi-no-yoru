@@ -51,14 +51,22 @@ const STAGES={
     for(const x of [7080,7420,7760])L.p(x,455,200);
     L.arena(6850,8250,A=>({name:'水底の女',x:7550,y:FL+10,h:330,w:130,hp:360,pose:'b1',stunPose:'b5',dir:-1,ghost:true,lite:0,under:false,
       hb(){return this.under?{x:0,y:-9e3,w:1,h:1}:Act.box(this)},
-      onLight(dt){if(this.under&&!this.down){this.lite+=dt;if(this.lite>.7){this.lite=0;this.stun()}}},
-      intro:async()=>{A.bossWater=true;await Promise.all([tween(1.6,k=>A.water.y=lerp(A.water.y,525,k)),say('水の底に、長い髪が広がっている。')]);await say('……こっちを、見ている。');A.tipLock=true;tip.textContent='水に沈んだ影を照らすと、引きずり出せる';spawn(async()=>{await wait(6);tip.textContent='';A.tipLock=false})},
+      onLight(dt){if(this.under&&!this.down){this.lite+=dt;if(this.lite>(Save.d.easy?.5:.7)){this.lite=0;this.under=false;this.stun()}}},   // 引きずり出したら、殴れるように浮かせる
+      stunT:Save.d.easy?4.5:3.2,
+      guide(){const p=A.p,m=matchMedia('(pointer:coarse)').matches,k=(a,b)=>m?`「${a}」`:b;   // やさしい：いま何をすればいいか
+        if(this.down)return `いまのうちに、近づいて${k('殴','Z')}で殴る`;
+        if(A.elec.length)return p.y<=565?'足場の上で、電気がやむのを待つ':`電気が来る。${k('跳','スペース')}で足場の上へ`;
+        if(this.under)return p.bat<8||p.empty?'電池がたまるまで、影から離れる':`離れて、水の影を${k('灯','X')}で照らしつづける`;
+        if(this.act==='arm')return `腕が来る。${k('避','C')}でかわす`;
+        if(this.act==='drop')return 'しずくが落ちてくる。止まらずに歩く';
+        return ''},
+      intro:async()=>{A.bossWater=true;A.elec=[];await Promise.all([tween(1.6,k=>A.water.y=lerp(A.water.y,525,k)),say('水の底に、長い髪が広がっている。')]);await say('……こっちを、見ている。');A.tipLock=true;tip.textContent='水に沈んだ影を照らすと、引きずり出せる';if(Save.d.easy)A.tipLock=false;else spawn(async()=>{await wait(6);tip.textContent='';A.tipLock=false})},
       tick(dt){const to=this.down?0:this.under?205:0;this.sink=(this.sink||0)+clamp(to-(this.sink||0),-600*dt,420*dt);this.y=FL+10+(this.sink||0);if(this.under)this.solid=-1},
-      async ai(b){const p=A.p,r=b.rage();b.under=true;b.lite=0;b.pose='b1';await bmove(b,clamp(p.x+aRnd(-140,140),6980,8120),r?1:1.6);face(b);aZone({x:b.x-70,y:300,w:140,h:300,tell:.6,life:.2,snd:Snd.splash});await b.wait(.6);b.under=false;b.solid=1.5;
+      async ai(b){const p=A.p,r=b.rage();b.act='';b.under=true;b.lite=0;b.pose='b1';await bmove(b,clamp(p.x+aRnd(-140,140),6980,8120),r?1:1.6);face(b);aZone({x:b.x-70,y:300,w:140,h:300,tell:.6,life:.2,snd:Snd.splash});await b.wait(.6);b.under=false;b.solid=1.5;
         const q=Math.random();
-        if(q<.4){b.pose='b1';await b.wait(.5);face(b);b.pose='b4';Snd.scream({vol:.25,len:.9,pitch:360});b.touch=true;const x0=b.x,x1=clamp(b.x+b.dir*430,6950,8150);await b.go(.5,k=>{b.x=lerp(x0,x1,k);Act.strike(b,{x:b.x+(b.dir>0?0:-210),y:FL-160,w:210,h:130})});await b.wait(r?.7:1.1)}
-        else if(q<.75){b.pose='b3';await b.wait(.6);for(let i=0;i<(r?5:3);i++){aShot({x:p.x+aRnd(-160,160),y:-30,vx:0,vy:160,g:420,k:'drop',r:15});await b.wait(.28)}await b.wait(.8)}
-        else{b.pose='b3';Snd.splash();await b.wait(.5);const el={a:6850,b:8250};A.elec=[el];await b.wait(.1);A.t=Math.floor(A.t/4.6)*4.6+2.3;b.pose='b1';await b.wait(2.4);A.elec=[]}
+        if(q<.4){b.act='arm';b.pose='b1';await b.wait(.5);face(b);b.pose='b4';Snd.scream({vol:.25,len:.9,pitch:360});b.touch=true;const x0=b.x,x1=clamp(b.x+b.dir*430,6950,8150);await b.go(.5,k=>{b.x=lerp(x0,x1,k);Act.strike(b,{x:b.x+(b.dir>0?0:-210),y:FL-160,w:210,h:130})});await b.wait(r?.7:1.1)}
+        else if(q<.75){b.act='drop';b.pose='b3';await b.wait(.6);for(let i=0;i<(r?5:3);i++){aShot({x:p.x+aRnd(-160,160),y:-30,vx:0,vy:160,g:420,k:'drop',r:15});await b.wait(.28)}await b.wait(.8)}
+        else{b.pose='b3';Snd.splash();await b.wait(.5);const el={a:6850,b:8250};A.elec=[el];await b.wait(.1);A.t=Math.ceil(A.t/4.6)*4.6+(Save.d.easy?1.2:1.8);b.pose='b1';await b.wait(Save.d.easy?3.5:2.9);A.elec=[]}
         if(r&&A.en.filter(e=>e.type==='hand'&&!e.dead).length<2){const h=Act.mk('hand',b.x<7550?8100:7000,FL,{nod:true,awake:true});A.en.push(h)}
         await b.wait(.5)},
       outro:async()=>{spawn(()=>tween(2,k=>A.water.y=lerp(525,720,k)));A.elec=[];await say('水が、ひいていく。','底に、小さな子どもの髪どめが落ちていた。','……娘のだ。妻が、毎朝とめていた。')}}))}},

@@ -1,7 +1,15 @@
 // ==== 起動 ====
 const SCENES=[living,balcony,night,corridor,ending],NAMES=['四〇三号室','隣の部屋','地下の受水槽','路上の女','瓦の海','廃劇場','給水塔','さかさの四〇三号室'];
-function fit(){const c=matchMedia('(pointer:coarse)').matches&&innerHeight>innerWidth;const w=Math.min(innerWidth,innerHeight*VW/VH),st=$('stage').style;st.width=w+'px';st.height=w*VH/VW+'px';st.top=c?'38%':'50%'}
-addEventListener('resize',fit);fit();
+// スマホの画面の拡大を止める。iPhoneは user-scalable=no を無視するので、指の動きのほうで止める
+const VV=window.visualViewport,zoomed=()=>!!VV&&VV.scale>1.01;
+for(const t of ['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(t,e=>{if(!zoomed())e.preventDefault()},{passive:false});   // もう拡大されているときは、指で戻せるように止めない
+for(const t of ['touchstart','touchmove','touchend'])document.addEventListener(t,e=>{   // 題名などのボタンは、一本指なら普通に押せるまま
+  if(e.cancelable&&!zoomed()&&(e.touches.length>1||!e.target.closest?.('button')||e.target.closest('#pad')))e.preventDefault()},{passive:false});
+// それでも拡大されたら、倍率の指定を入れ直して等倍へ戻す
+let unz=0;function unzoom(){if(!zoomed()||unz)return;const m=document.querySelector('meta[name=viewport]'),c=m.content;unz=1;m.content=c.replace('initial-scale=1,','initial-scale=1.0001,');setTimeout(()=>{m.content=c;scrollTo(0,0);unz=0;fit()},120)}
+function fit(){const z=zoomed(),d=document.documentElement,iw=z?d.clientWidth:innerWidth,ih=z?d.clientHeight:innerHeight;   // 拡大中の innerWidth は縮んだ値になる
+  const c=matchMedia('(pointer:coarse)').matches&&ih>iw;const w=Math.min(iw,ih*VW/VH),st=$('stage').style;st.width=w+'px';st.height=w*VH/VW+'px';st.top=c?'38%':'50%'}
+addEventListener('resize',fit);addEventListener('orientationchange',()=>{fit();setTimeout(fit,350)});VV?.addEventListener('resize',()=>{fit();unzoom()});fit();
 let last=0,raf=0;
 function frame(now){if(!G.run)return;const dt=Math.min(.05,(now-last)/1000);last=now;
   if(!G.pause){for(let i=0;i<(G.speed||1);i++)update(dt);draw()}raf=requestAnimationFrame(frame)}
@@ -9,15 +17,16 @@ function start(fn){const o=G||{};cancelAnimationFrame(raf);G={t:o.t||0,run:true,
 const story=fn=>async()=>{const e=epoch;tip.textContent='読み込み中……';await R.load('story');await R.load('left1');if(e!==epoch)throw CANCEL;tip.textContent='';play(fn)};
 const stageFn=n=>n===1?story(living):n===9?runMemory:()=>runStage(n);
 // ---- 題名の画面 ----
+const ALL_OPEN=true;   // 制作中は、どの面からでも遊べる。完成したら false にして、順番に進まないと開かないようにする
 function title(msg){Act.hud(false);$('pause').hidden=true;ui.hidden=false;const c=Save.d.clear,b=$('menu');b.innerHTML='';if(msg)$('msg').textContent=msg;
   const add=(t,fn,cl='')=>{const q=document.createElement('button');q.innerHTML=t;q.className=cl;q.onclick=fn;b.append(q);return q};
   const mm=c===4&&!Save.d.memo;   // 幕間の手前で止めていたら、そこから
   if(mm)add('つづきから　幕間',()=>start(runMemory),'main');
   else if(c>0&&c<8)add('つづきから　第'+'一二三四五六七八'[c]+'夜',()=>start(stageFn(c+1)),'main');
   add(c>0?'はじめから':'はじめる',()=>start(stageFn(1)),c>0&&c<8?'':'main');
-  if(c<1)add('戦いから始める　第二夜',()=>start(stageFn(2)));
+  if(c<1&&!ALL_OPEN)add('戦いから始める　第二夜',()=>start(stageFn(2)));
   add('むずかしさ：'+(Save.d.easy?'やさしい':'ふつう'),()=>{Save.d.easy=!Save.d.easy;Save.put();title()});
-  const g=$('sel');g.innerHTML='';g.hidden=c<1;if(c>0)for(let n=1;n<=8;n++){const q=document.createElement('button'),ok=n<=c+1;q.disabled=!ok;q.innerHTML=ok?`<small>第${'一二三四五六七八'[n-1]}夜${Save.d.diary.includes(n)?'　◆':''}</small>${NAMES[n-1]}`:'<small>　</small>――';q.onclick=()=>start(stageFn(n));g.append(q);if(n===4&&c>=4){const m=document.createElement('button');m.innerHTML='<small>幕間</small>押し入れ';m.onclick=()=>start(runMemory);g.append(m)}}
+  const g=$('sel');g.innerHTML='';g.hidden=c<1&&!ALL_OPEN;if(c>0||ALL_OPEN)for(let n=1;n<=8;n++){const q=document.createElement('button'),ok=ALL_OPEN||n<=c+1;q.disabled=!ok;q.innerHTML=ok?`<small>第${'一二三四五六七八'[n-1]}夜${Save.d.diary.includes(n)?'　◆':''}</small>${NAMES[n-1]}`:'<small>　</small>――';q.onclick=()=>start(stageFn(n));g.append(q);if(n===4&&(c>=4||ALL_OPEN)){const m=document.createElement('button');m.innerHTML='<small>幕間</small>押し入れ';m.onclick=()=>start(runMemory);g.append(m)}}
   $('log').textContent=c>0?`妻の日記　${Save.d.diary.length}／7枚（◆は見つけた面）${Save.d.left.length?`　　寄り道　${Save.d.left.length}／8`:''}`:''}
 // ---- 一時停止 ----
 function pause(on){if(!G.act||!ui.hidden)return;G.pause=on;$('pause').hidden=!on;Snd.duck(on);if(on)$('resume').focus()}

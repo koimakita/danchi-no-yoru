@@ -222,7 +222,7 @@ const Act=(()=>{
     if(!A.sp?.on)for(const t of A.tr)if(!t.done&&p.x>t.x){t.done=true;spawn(async()=>{await t.fn(A)})}
     const M=A.mid;if(M&&!M.on&&p.x>M.a+170&&p.x<M.b&&p.on){M.on=true;A.lock=[M.a,M.b];A.shots=[];M.keep=A.en.filter(e=>e.x>M.b);A.en=[];spawn(()=>fight(M))}
     const R_=A.arena;if(R_&&!R_.on&&!A.sp?.on&&p.x>R_.a+170&&p.on){R_.on=true;A.lock=[R_.a,R_.b];A.shots=[];A.en=[];spawn(()=>fight(R_))}
-    let t='';for(const q of A.tips)if(p.x>q.x&&p.x<q.x+q.w)t=matchMedia('(pointer:coarse)').matches&&q.m||q.s;if(!A.tipLock&&tip.textContent!==t)tip.textContent=t}
+    let t='';for(const q of A.tips)if(p.x>q.x&&p.x<q.x+q.w)t=matchMedia('(pointer:coarse)').matches&&q.m||q.s;if(Save.d.easy&&A.boss?.guide&&!A.boss.dead&&!G.lock)t=A.boss.guide();if(!A.tipLock&&tip.textContent!==t)tip.textContent=t}
 
   // ---- ボス ----
   async function fight(R_){G.lock=true;A.p.vx=0;Snd.music(null);const b=A.boss=R_.boss(A);Object.assign(b,{boss:true,type:'boss',K:{},mhp:b.hp,st:'idle',t:0,cd:0,solid:0,lit:0,flash:0,alpha:0,mul:b.mul??1,x0:b.x});A.en.push(b);
@@ -236,7 +236,7 @@ const Act=(()=>{
     b.onKill=()=>{spawn(()=>bossDown(b,R_))};
     while(1){try{await b.ai(b)}catch(e){if(e!==BRK)throw e;
       b.down=true;b.brk=false;b.touch=false;A.zones=[];A.shots=A.shots.filter(s=>s.mine);b.pose=b.stunPose;const m=b.mul;b.mul=1.5;b.ghostWas=b.ghost;b.ghost=false;Snd.stagger();text('ひるんだ！',b.x,b.y-b.h-10);await b.wait(b.stunT||3.2);b.mul=b.base??1;b.ghost=b.ghostWas;b.down=false}}}
-  async function bossDown(b,R_){G.lock=true;A.zones=[];A.shots=[];A.rings=[];A.en=A.en.filter(e=>e===b);b.t=-9;b.pose=b.stunPose;Snd.music(null);Snd.scream({vol:.4,len:2,pitch:300});$('boss').hidden=true;A.fear=0;A.p.vx=0;A.wind=0;
+  async function bossDown(b,R_){G.lock=true;if(b.guide)tip.textContent='';A.zones=[];A.shots=[];A.rings=[];A.en=A.en.filter(e=>e===b);b.t=-9;b.pose=b.stunPose;Snd.music(null);Snd.scream({vol:.4,len:2,pitch:300});$('boss').hidden=true;A.fear=0;A.p.vx=0;A.wind=0;
     await tween(2.2,k=>{b.alpha=1-k;G.shake=8*(1-k);if(Math.random()<.5)fx('ink',b.x+rnd(-90,90),b.y-rnd(0,b.h),{vx:rnd(-80,80),vy:rnd(-260,-60),life:1})});b.t=9;await wait(.6);if(b.outro)await b.outro(b);
     if(R_.mid){(G.mids||(G.mids=[])).push(A.n);A.en=R_.keep;A.boss=A.lock=A.mid=null;A.tipLock=false;Snd.music(A.n);G.lock=false;return}
     A.clear=true}
