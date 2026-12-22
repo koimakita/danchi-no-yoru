@@ -45,7 +45,7 @@ STAGES[10]={name:'夜間病棟',under:'#070a09',mute:true,loops:[['hum',.05],['r
           // 廊下が終わらない：灯りが落ちて、同じ所へ戻る
           if(p.x>HA+HALL-760&&!A.black){A.black=.7;Snd.click();const m=HALL-1500;p.x-=m;b.x-=m;A.cam-=m;A.safe=[p.x,FL];A.zones=[];A.shots=[];A.calls.forEach(c=>{c.on=true;c.k=0});murmur(A.lp?'……まだ、鳴っている。':'廊下が、終わらない。',2.2);A.lp=true}
           return false})},
-      outro:async()=>{Snd.loop('drone',0,.5);await say('「……はい。……どうしましたか」','赤い灯が、ひとつずつ、消えていく。','「……やっと……きて、くれた」','床に、古いカルテが落ちていた。','四〇三号室。……妻の、名前だ。','『異常なし。疲労。経過を見る』','妻は、ここにも、ひとりで来ていたんだ。')}}))},
+      outro:async()=>{Snd.loop('drone',0,.5);await say('「……はい。……どうしましたか」','赤い灯が、ひとつずつ、消えていく。','「……やっと……きて、くれた」','床に、古いカルテが落ちていた。','住所の欄に、市営住宅、四〇三号室。……妻の、名前だ。','『異常なし。疲労。経過を見る』','妻は、ここにも、ひとりで来ていたんだ。')}}))},
   tick(A,dt){const p=A.p,D=STAGES[10],s=A.sg;if(A.black>0)A.black-=dt;
     // 呼び出し音：奥の部屋に近いほど、速く、大きい
     if(!A.wq&&p.x<2100){const k=clamp(p.x/2060,0,1);if((A.bt-=dt)<0){A.bt=lerp(1.9,.34,k);Snd.call(.03+.12*k);const n=1+Math.floor(k*4.4);A.ward.forEach((w,i)=>w.on=i>=5-n)}A.fear=.25*k}
