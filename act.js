@@ -19,7 +19,7 @@ const Save={d:{clear:0,up:{},diary:[],left:[],easy:false},
   load(){try{Object.assign(Save.d,JSON.parse(localStorage.getItem('danchi8')||'{}'))}catch(e){}},
   put(){try{localStorage.setItem('danchi8',JSON.stringify(Save.d))}catch(e){}}};
 Save.load();
-const UPS={hp:['灯をともす','体力が1ふえる'],bat:['太い電池','電池の容量が3割ふえる'],pow:['重いパイプ','殴る力が2割5分ふえる'],lens:['磨いたレンズ','影が早く実体になる'],step:['軽い足','かわしたあと、すぐ動ける'],heal:['娘のおにぎり','電話のたびに受ける、次の一撃を防ぐ']};
+const UPS={hp:['灯をともす','体力が1ふえる'],bat:['太い電池','電池の容量が3割ふえる'],pow:['重いパイプ','殴る力が2割5分ふえる'],lens:['磨いたレンズ','影が早く実体になる'],step:['軽い足','かわしたあと、すぐ動ける'],heal:['娘のおにぎり','電話に出るたびに、次の一撃を一度だけ防ぐ']};
 
 const BRK={};
 const Act=(()=>{
@@ -128,12 +128,12 @@ const Act=(()=>{
     if(p.guard>0){p.guard--;p.inv=1;Snd.perfect();fx('ring',p.x,p.y-80,{life:.5});text('守られた',p.x,p.y-190);return true}
     p.hp-=o.d||1;p.inv=1.25;p.st='hurt';p.t=0;p.vx=(src&&src.x>p.x?-1:1)*(A.vert?90:o.push||300);p.vy=A.vert?-120:-260;A.stop=.07;G.shake=10;G.fear=1;Snd.hurt();for(let i=0;i<6;i++)fx('ink',p.x+rnd(-10,10),p.y-rnd(80,130),{vx:rnd(-200,200),vy:rnd(-280,-40),life:.9,r:rnd(2,5)});for(let i=0;i<8;i++)fx('dust',p.x,p.y-90,{vx:rnd(-200,200),vy:rnd(-240,40),life:.5});
     if(p.hp<=0)die();return true}
-  function die(){const n=A.n,cp=A.cp;G.fails=(G.fails||0)+1;play(async()=>{G.lock=true;Snd.music(null);Snd.scream({vol:.45,len:1.2,pitch:420});A.p.st='down';await wait(.9);await fade(0,.7);A.quiet=true;hud(false);await caption('灯が、消えた',1.3);play(()=>runStage(n,cp,true))})}
+  function die(){const n=A.n,cp=A.cp;G.fails=(G.fails||0)+1;play(async()=>{G.lock=true;Snd.music(null);Snd.scream({vol:.45,len:1.2,pitch:420});A.p.st='down';await wait(.9);await fade(0,.7);A.quiet=true;hud(false);await caption('灯が消えた',1.3);play(()=>runStage(n,cp,true))})}
 
   // 影に光・打撃を当てる
   function light(e,dt){e.litNow=true;e.lit+=dt*(1+.45*up('lens'));if(e.onLight)e.onLight(dt);if(e.ghost&&e.lit>.38){if(e.solid<=0){Snd.solid();fx('ring',e.x,e.y-e.h/2,{life:.4})}e.solid=4}}
   function dmg(e,d,o={}){if(e.dead)return false;const p=A.p;
-    if(e.ghost&&e.solid<=0&&!o.any){if(!A.told){A.told=true;murmur('手ごたえがない。……照らして、ちゃんと見ないと、触れないのか。',3)}Snd.swing(.2);return false}
+    if(e.ghost&&e.solid<=0&&!o.any){if(!A.told){A.told=true;murmur('手ごたえがない。……照らして、ちゃんと見ないと触れないのか。',3)}Snd.swing(.2);return false}
     if(e.type==='rain'&&e.guard&&!o.any&&(p.x-e.x)*e.dir>0){Snd.clang();fx('spark',e.x+e.dir*50,e.y-120);p.vx=-e.dir*-260;return false}
     if(e.arm&&!o.any){Snd.clang();fx('spark',e.x,e.y-120);return false}
     d*=e.mul??1;e.hp-=d;if(e.minHp&&e.hp<e.minHp)e.hp=e.minHp;e.flash=.14;A.stop=Math.max(A.stop,e.boss?(o.big?.07:.045):(o.big?.08:.055));G.shake=Math.max(G.shake,o.big?7:3);(e.mul<.5?Snd.clang:Snd.hit)(o.big);
@@ -244,7 +244,7 @@ const Act=(()=>{
     for(const i of A.items){if(i.fall){i.v=(i.v||-260)+900*dt;i.y+=i.v*dt;const s=A.solids.find(s=>!s.off&&i.x>s.x&&i.x<s.x+s.w&&i.y>=s.y&&i.y<s.y+40&&i.v>0);if(s){i.y=s.y;i.fall=false}}
       if(Math.abs(i.x-p.x)<52&&i.y>p.y-PH-20&&i.y-50<p.y){i.got=true;
         if(i.k==='hp'){p.hp=Math.min(maxHp(),p.hp+1);text('おにぎり',p.x,p.y-190)}else if(i.k==='bat'){p.bat=maxBat();text('電池',p.x,p.y-190)}
-        else{Save.d.diary.push(A.n);Save.put();spawn(()=>say('妻の日記の、切れはしだ。',...STAGES[A.n].diary))}Snd.pick()}}A.items=A.items.filter(i=>!i.got&&i.y<1200);
+        else{Save.d.diary.push(A.n);Save.put();spawn(()=>say('妻の日記の切れはしだ。',...STAGES[A.n].diary))}Snd.pick()}}A.items=A.items.filter(i=>!i.got&&i.y<1200);
     A.phones.forEach((f,i)=>{if(!f.used&&Math.abs(f.x-p.x)<70&&f.y-p.y<200&&p.y-f.y<30){f.used=true;if(!A.boss)A.cp=i+1;p.hp=maxHp();p.bat=maxBat();if(up('heal'))p.guard=1;Snd.ring(false);Snd.pick();text('灯が戻った',p.x,p.y-190);murmur('「'+f.say[0]+'」',3.4)}
       else if(!f.used&&Math.abs(f.x-p.x)<700&&(f.r=(f.r||0)-rt)<0){f.r=2.6;Snd.ring(true)}});
     if(!A.sp?.on)for(const t of A.tr)if(!t.done&&p.x>t.x){t.done=true;spawn(async()=>{await t.fn(A)})}

@@ -26,11 +26,13 @@ function title(msg){Act.hud(false);$('pause').hidden=true;ui.hidden=false;const 
   add(c>0?'はじめから':'はじめる',()=>start(stageFn(1)),c>0&&c<8?'':'main');
   if(c<1&&!ALL_OPEN)add('戦いから始める　第二夜',()=>start(stageFn(2)));
   add('むずかしさ：'+(Save.d.easy?'やさしい':'ふつう'),()=>{Save.d.easy=!Save.d.easy;Save.put();title()});
+  add('文字：'+(Save.d.kyu?'旧字体':'今の字'),()=>{KYU.set(!Save.d.kyu);title()});
   const g=$('sel');g.innerHTML='';g.hidden=c<1&&!ALL_OPEN;if(c>0||ALL_OPEN)for(const n of ORDER){const q=document.createElement('button'),ok=ALL_OPEN||(n===10?c>=6:n===7?c>=7||c===6&&Save.d.hosp:n===11?c>=5||c===4&&Save.d.memo:n===5?c>=5||c===4&&Save.d.bell:n<=c+1);q.disabled=!ok;q.innerHTML=ok?`<small>第${nth(n)}夜${Save.d.diary.includes(n)?'　◆':''}</small>${n===10?'夜間病棟':n===11?'ベルの鳴る道':NAMES[n-1]}`:'<small>　</small>――';q.onclick=()=>start(stageFn(n));g.append(q);if(n===4&&(c>=4||ALL_OPEN)){const m=document.createElement('button');m.innerHTML='<small>幕間</small>押し入れ';m.onclick=()=>start(runMemory);g.append(m)}}
   $('log').textContent=c>0?`妻の日記　${Save.d.diary.length}／9枚（◆は見つけた面）${Save.d.left.length?`　　寄り道　${Save.d.left.length}／8`:''}`:''}
 // ---- 一時停止 ----
 function pause(on){if(!G.act||!ui.hidden)return;G.pause=on;$('pause').hidden=!on;Snd.duck(on);if(on)$('resume').focus()}
 $('pausebtn').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);
+const kyuL=()=>$('kyubtn').textContent='文字：'+(Save.d.kyu?'旧字体':'今の字');kyuL();$('kyubtn').onclick=()=>{KYU.set(!Save.d.kyu);kyuL()};
 $('retry').onclick=()=>{const A=G.act;pause(false);play(()=>runStage(A.n,A.cp,true))};
 $('quit').onclick=()=>{pause(false);play(async()=>{});G.run=false;G.act=null;Snd.quiet(.1);Snd.music(null);title()};
 addEventListener('keydown',e=>{if((e.key==='Escape'||e.key==='p')&&G.act)pause(!G.pause)});

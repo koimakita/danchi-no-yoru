@@ -30,7 +30,7 @@ const SET={
   init(A,X,L,S){L.g(X,X+700);L.g(X+2400,X+2700,FL-400);
     const P=[[700,520,200],[960,450,180],[1230,380,180],[1520,330,200],[1800,290,180],[2080,250,220],[2300,200,160]];for(const [x,y,w] of P)L.p(X+x,y,w);
     L.b(X+2390,10,400,FL);S.eyes=[];for(let i=0;i<7;i++)S.eyes.push({x:X+500+i*300,ph:i*1.7});S.wy=FL+30},
-  start(A,S){S.amb=A.amb;A.amb=.3;Snd.buzzer();murmur('……明かりが、消えた。',2.2);S.w0=A.water;A.water={y:FL+30,el:false};spawn(async()=>{await wait(1.5);A.tipLock=true;tip.textContent='水が来る。高いところへ';await wait(3);tip.textContent='';A.tipLock=false})},
+  start(A,S){S.amb=A.amb;A.amb=.3;Snd.buzzer();murmur('……明かりが消えた。',2.2);S.w0=A.water;A.water={y:FL+30,el:false};spawn(async()=>{await wait(1.5);A.tipLock=true;tip.textContent='水が来る。高いところへ';await wait(3);tip.textContent='';A.tipLock=false})},
   tick(A,S,dt,X){const p=A.p;A.water.y=Math.max(S.top??=340,A.water.y-dt*(A.water.y>FL-60?16:24));
     if(p.y>A.water.y+150&&p.inv<=0)SP_.hurt(p.x,{push:120});
     if(p.x>X+2420&&p.y<FL-360)S.done=true},
@@ -57,7 +57,7 @@ const SET={
 5:{at:4500,w:3600,name:'崩れる屋根',
   init(A,X,L,S){const segs=[[0,700],[820,1300],[1440,1800],[1950,2500],[2640,2950],[3100,3600]];S.g=[];for(const [a,b] of segs){L.g(X+a,X+b);S.g.push(A.solids[A.solids.length-1])}
     L.p(X+1330,470,120);L.p(X+2520,450,140);S.front=X-250},
-  start(A,S){Snd.crash();G.shake=10;murmur('足もとが、鳴った。',2);spawn(async()=>{await wait(.8);S.go=true;A.tipLock=true;tip.textContent='崩れる。跳び続けろ';await wait(3);tip.textContent='';A.tipLock=false})},
+  start(A,S){Snd.crash();G.shake=10;murmur('足もとが鳴った。',2);spawn(async()=>{await wait(.8);S.go=true;A.tipLock=true;tip.textContent='崩れる。跳び続けろ';await wait(3);tip.textContent='';A.tipLock=false})},
   tick(A,S,dt,X){const p=A.p;if(!S.go)return;S.front=Math.max(S.front+210*dt,p.x-420);
     for(const s of A.solids)if(s.x>=X-10&&!s.off&&s.x<S.front&&s.y>=FL-10){const cut=S.front-s.x;if(cut>s.w){s.off=true}else if(!s.cut0){s.cut0=1}
       if(Math.random()<dt*10)Act.fx('dust',S.front+Act.rnd(-30,0),s.y,{vx:Act.rnd(-60,60),vy:Act.rnd(50,200),life:.9})}
@@ -87,7 +87,7 @@ const SET={
   start(A,S){murmur('家族の写真だ。……妻の顔が、思い出せない。',2.6);spawn(async()=>{await wait(1.6);A.tipLock=true;tip.textContent='写真を照らす';await wait(3);tip.textContent='';A.tipLock=false})},
   tick(A,S,dt,X){const p=A.p;for(const f of S.ph){if(p.st==='light'&&Math.abs(f.x-(p.x+p.dir*220))<200&&(f.x-p.x)*p.dir>0){if(f.lit<1&&f.lit+dt*.8>=1){Snd.solid();Act.fx('ring',f.x,f.y-60,{life:.5})}f.lit=Math.min(1,f.lit+dt*.8)}}
     S.all=S.ph.filter(f=>f.lit>=1).length;
-    if(!S.turn&&p.x>X+2850){S.turn=true;spawn(async()=>{G.lock=true;murmur(S.all>=6?'……そうだ。こんなふうに、笑う人だった。':'……まだ、思い出せない。',2.4);for(let i=0;i<30;i++){A.flip=Math.sin(i/30*Math.PI)*.5;await wait(.03)}A.flip=0;G.lock=false;S.done=true})}},
+    if(!S.turn&&p.x>X+2850){S.turn=true;spawn(async()=>{G.lock=true;murmur(S.all>=6?'……そうだ。こんなふうに笑う人だった。':'……まだ、思い出せない。',2.4);for(let i=0;i<30;i++){A.flip=Math.sin(i/30*Math.PI)*.5;await wait(.03)}A.flip=0;G.lock=false;S.done=true})}},
   back(A,S,x,X){for(const f of S.ph){const n=f.k===2?'sp8c':'sp8'+'ab'[f.k];x.save();SP_.spr(n,f.x,f.y,140,{fill:'#3a2c20'});if(f.lit<1){x.globalAlpha=.55*(1-f.lit);x.fillStyle='#0b0810';x.fillRect(f.x-50,f.y-120,100,100)}x.restore()}}}};
 
 // 7面（縦の面）は、場所を移らずに、登っている途中で雷が来る

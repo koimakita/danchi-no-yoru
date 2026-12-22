@@ -65,15 +65,15 @@ async function living(){
   await say('ただいま。……惣菜、台所に置いとくぞ。','おかえり、お父さん。');
   G.p.pose=null;G.lock=false;tip.textContent='← → で歩く　　スペースで調べる';
   let food=false,pic=false,bowl=false;
-  const a=spot(L1.kitchen,'惣菜を出す',async()=>{drop(a);food=true;Snd.step();await say('半額のコロッケと、ポテトサラダ。……今日も、数字の話しかされなかったな。')});
-  const b=spot(L1.girl-150,'絵を見る',async()=>{pic=true;drop(b);await say('何を描いてるんだ？','うちの家族。');await look('family','俺と、お前と……。','……この、首の長い人は？','お母さん。');unlook()},{y:585,r:90,mx:L1.girl-60});
-  const c=spot(L1.table-70,'食卓を見る',async()=>{bowl=true;drop(c);await say('茶碗が、三つ並んでいる。','妻がいなくなって、四年。うちは、もう二人なのに。')},{y:560});
+  const a=spot(L1.kitchen,'惣菜を出す',async()=>{drop(a);food=true;Snd.step();await say('半額のコロッケとポテトサラダ。……今日も会社で口をきいたのは、売り上げの話だけだった。')});
+  const b=spot(L1.girl-150,'絵を見る',async()=>{pic=true;drop(b);await say('何を描いてるんだ？','うちの家族。');await look('family','俺と、お前と……。','……この首の長い人は？','お母さん。');unlook()},{y:585,r:90,mx:L1.girl-60});
+  const c=spot(L1.table-70,'食卓を見る',async()=>{bowl=true;drop(c);await say('茶碗が三つ並んでいる。','妻がいなくなって、四年。うちは、もう二人なのに。')},{y:560});
   // 左の小ネタ：玄関ののぞき穴。のぞくたびに、外の様子が変わる
   let pn=0;const peep=spot(175,'のぞき穴をのぞく',async()=>{pn++;Snd.step();
     if(pn===1)await look('peep1','廊下だ。誰もいない。');
-    else if(pn===2){Snd.slap();await look('peep2','……あんな奥に、人がいたか？')}
+    else if(pn===2){Snd.slap();await look('peep2','……あんな奥に人がいたか？')}
     else if(pn===3){Snd.heart();await look('peep3','……近い。')}
-    else if(pn===4){await look('peep4','真っ暗だ。……廊下の電気が、切れたのか。');Snd.heart();R.drawing($('paper'),'peep5');G.shake=6;await wait(1.1);R.drawing($('paper'),'peep4');await wait(.25);R.drawing($('paper'),'peep5');await say('……違う。　むこうも、のぞいている。');found(1);unlook();drop(peep);return}
+    else if(pn===4){await look('peep4','真っ暗だ。……廊下の電気が切れたのか。');Snd.heart();R.drawing($('paper'),'peep5');G.shake=6;await wait(1.1);R.drawing($('paper'),'peep4');await wait(.25);R.drawing($('paper'),'peep5');await say('……違う。　むこうも、のぞいている。');found(1);unlook();drop(peep);return}
     unlook();peep.label='もう一度、のぞく'},{y:400,r:70});
   await until(()=>food&&pic&&bowl&&!G.lock);drop(peep);tip.textContent='';
   await wait(1.2);G.lock=true;
@@ -81,11 +81,11 @@ async function living(){
   await say('……なんだ、今の声。隣か？');
   G.girl.pose='girl_stand';G.girl.h=s.g;G.girl.dir=1;
   await say('うん。わかった。');
-  await say('……誰に、返事したんだ？');
+  await say('……誰に返事したんだ？');
   G.fear=0;
   Snd.voice('roof_help_3',{vol:.75,cut:850,wet:.6});
   spawn(async()=>{G.girl.walk=true;await tween(3.2,k=>G.girl.x=lerp(L1.girl,L1.door+40,k));G.girl=null;Snd.door()});
-  G.p.pose='f_alarm';await wait(1.4);G.p.pose=null;G.lock=false;murmur('外だ。隣の家の、屋根の上から……');
+  G.p.pose='f_alarm';await wait(1.4);G.p.pose=null;G.lock=false;murmur('外だ。隣の家の屋根の上から……');
   let go=false;spot(L1.door,'ベランダに出る',async()=>{go=true});
   await until(()=>go);G.lock=true;await fade(0,.7);play(balcony);
 }
@@ -113,8 +113,8 @@ async function balcony(){
   const go=async(x,y,sec,a,b,step)=>{const x0=c.x,y0=c.y,t=G.t;await until(()=>{const k=clamp((G.t-t)/sec,0,1),q=Math.floor((G.t-t)/step);c.x=lerp(x0,x,k);c.y=lerp(y0,y,k);c.pose=q%2?b:a;if(q!==st){st=q;Snd.step()}return k>=1})};
   await go(...B.ladder,2.2,'c1','c2',.37);
   spawn(async()=>{await go(B.slope[0],B.slope[1],1.9,'w1','w2',.32);await go(B.resc,B.ridge,1.5,'w1','w2',.34);c.pose='p1';Snd.voice('firefighter_1',{vol:.8,cut:4200});for(let n=0;c.pose[0]==='p';n++){c.pose=n%2?'p2':'p1';await wait(1.1+n%3*.3)}});
-  await say('救急隊員が、はしごを登っていく。');await until(()=>c.pose[0]==='p');
-  await say('「危ないですよ！　落ち着いて、降りてきてください！」','もう何分も、説得が続いている。');G.p.pose='f_alarm';await say('おい、中に入ろう。','……');
+  await say('救急隊員がはしごを登っていく。');await until(()=>c.pose[0]==='p');
+  await say('「危ないですよ！　落ち着いて、降りてきてください！」','もう何分も説得が続いている。');G.p.pose='f_alarm';await say('おい、中に入ろう。','……');
   Snd.quiet(1);await wait(1.6);
   // 腰の後ろからナイフを出し、踏み込む
   const mx=man.x,act=u=>{man.pose=u<.75?'k1':u<1.5?'k2':u<2.45?'k3':u<2.75?'k4':'k5';man.x=mx-clamp((u-1.5)/1.1,0,1)**1.3*B.rush;
@@ -123,7 +123,7 @@ async function balcony(){
   await until(()=>{const u=G.t-u0;act(u);if(u>.75&&!voiced){voiced=true;tapped=false;Snd.voice('roof_help_2',{vol:1,cut:5000});sub.textContent='ナイフ——';bar.hidden=false;tip.textContent='スペース：走って、娘の目をおおう'}
     G.bar=1-(u-.75)/1.75;G.fear=.4+.6*clamp(u/2.5,0,1);if(G.t>hb+.55){hb=G.t;Snd.heart()}return voiced&&(tapped||G.bar<=0)});
   bar.hidden=true;tip.textContent='';sub.textContent='';
-  if(!tapped&&!G.auto)return over('間に合わなかった。娘は、見てしまった。');
+  if(!tapped&&!G.auto)return over('間に合わなかった。娘は見てしまった。');
   tapped=false;
   // 父親が叫んで走り込む。その間、屋根の動きはゆっくりに見える
   const u1=G.t-u0,t1=G.t;let covered=false;spawn(async()=>{await until(()=>{act(Math.min(2.8,u1+(G.t-t1)*(2.8-u1)/1.25));return covered||G.t-t1>1.25})});
@@ -143,11 +143,11 @@ async function night(){
   const moon={x:L3.win[0],y:L3.win[1],r:520,i:.75,c:[.6,.78,1.1]},lamp={x:L3.lamp[0],y:L3.lamp[1],r:640,i:0};G.lights=[moon,lamp];
   Snd.loop('room',.04);Snd.loop('wind',.04);
   await caption('午前二時');Snd.knock();await wait(1.6);await fade(1,2);
-  await say('……ガラスを、叩く音？');G.p.pose=null;G.lock=false;
+  await say('……ガラスを叩く音？');G.p.pose=null;G.lock=false;
   let lit=false,fut=false,dia=false;
   const a=spot(L3.lamp[0],'明かりをつける',async()=>{drop(a);lit=true;Snd.click();lamp.i=.95;G.amb=.34;G.tint=[1,1,.95];Snd.loop('hum',.035);await wait(.5);
     const f=spot(L3.futon+60,'娘の布団を見る',async()=>{drop(f);fut=true;G.p.pose='n_shock';await say('いない。……まだ、あたたかい。');G.p.pose=null},{y:600});
-    const d=spot(L3.closet+150,'押し入れの日記を読む',async()=>{drop(d);dia=true;G.p.pose='n_shock';await say('妻の日記だ。四年前にいなくなってから、一度も開けなかった。','『また、呼ばれた。あの声を聞くと、うれしくなる。……それが、こわい』','『今夜、会いに行こうと思う』','そこから先が、破り取られている。','……同じだ。娘も、あの声に、返事をしていた。');G.p.pose=null},{y:420})});
+    const d=spot(L3.closet+150,'押し入れの日記を読む',async()=>{drop(d);dia=true;G.p.pose='n_shock';await say('妻の日記だ。四年前にいなくなってから、一度も開けなかった。','『また呼ばれた。あの声を聞くと、うれしくなる。……それがこわい』','『今夜、会いに行こうと思う』','そこから先は破り取られている。','……同じだ。娘も、あの声に返事をしていた。');G.p.pose=null},{y:420})});
   await until(()=>lit&&fut&&dia&&!G.lock);
   await wait(1);G.lock=true;Snd.click();lamp.i=.2;await wait(.12);lamp.i=.9;await wait(.7);Snd.click();lamp.i=0;Snd.loop('hum',0,.05);G.amb=.1;G.tint=[.7,.85,1.2];
   await wait(1.2);return hunt(moon);
@@ -159,7 +159,7 @@ async function hunt(moon){
   G.p.pose=null;G.hurry=true;G.camTo=null;G.lock=false;tip.textContent='押し入れに隠れろ';
   let hid=false;const c=spot(L3.closet,'隠れる',async()=>{hid=true});
   const t0=G.t;await until(()=>{G.fear=.35+.5*clamp((G.t-t0)/8,0,1);return hid||G.t-t0>8});
-  if(!hid)return over('窓が、開いた。');
+  if(!hid)return over('窓が開いた。');
   drop(c);G.hurry=false;G.lock=true;tip.textContent='';Snd.door();G.p.show=false;G.p.x=L3.closet;
   G.slit=0;await tween(.6,k=>G.slit=k);G.camTo=L3.closet;
   // 息を止める
@@ -172,7 +172,7 @@ async function hunt(moon){
   await go(L3.closet-60,330);await wait(1);Snd.scream({vol:.2,len:1.6,word:.7,pitch:280});murmur('「……　……　……」',1.6);await wait(.9);await go(L3.closet-900,260);
   G.breath=null;bar.hidden=true;tip.textContent='';G.ghost=null;G.fear=0;Snd.loop('drone',.05,2);
   await wait(1.2);await tween(.6,k=>G.slit=1-k);G.slit=null;G.p.show=true;Snd.door();G.camTo=null;
-  await say('玄関のほうへ、行った。……娘を、探さないと。');G.lock=false;
+  await say('玄関のほうへ行った。……娘を探さないと。');G.lock=false;
   let out=false;spot(L3.exit,'外へ出る',async()=>{out=true});await until(()=>out);G.lock=true;await fade(0,.7);play(corridor);
 }
 // ==== 場面4：外廊下 ====
@@ -182,7 +182,7 @@ async function corridor(){
   G.fgs=[1000,2500,3900,5600,7000].map((x,i)=>({n:['fg4','fg2'][i%2],x,h:[270,400][i%2],k:1.4,y:965}));
   Snd.loop('wind',.09);Snd.loop('hum',.03);await fade(1,1);
   G.p.pose='n_call';murmur('おーい！　……どこだ！',2.4);await wait(1.7);G.p.pose=null;G.hurry=true;G.lock=false;
-  const shoe=spot(1500,'落ちている紙を拾う',async()=>{drop(shoe);G.props=[];G.p.pose='n_shock';await look('taken','娘の絵だ。……俺だけ、消されている。');Snd.slap();await look('back','裏に、知らない字で……。');unlook();G.p.pose=null},{y:680});G.props.push({type:'paper',x:1500});
+  const shoe=spot(1500,'落ちている紙を拾う',async()=>{drop(shoe);G.props=[];G.p.pose='n_shock';await look('taken','娘の絵だ。……俺だけが消されている。');Snd.slap();await look('back','裏に、知らない字で……。');unlook();G.p.pose=null},{y:680});G.props.push({type:'paper',x:1500});
   await until(()=>G.p.x>2150&&!G.lock);
   return chase();
 }
@@ -193,7 +193,7 @@ async function chase(){
   Snd.slap();await wait(.4);Snd.slap();await wait(.5);
   G.p.dir=-1;G.p.pose='n_terror';G.ghost={pose:'ghost1',x:G.p.x-680,y:G.s.floor+22,h:245,dir:-1,alpha:0,sway:2,crawl:true};
   Snd.loop('drone',.3,.4);await tween(.5,k=>{G.ghost.alpha=k;G.fear=.5*k});Snd.scream({vol:.6,len:1.8,pitch:520});G.shake=8;
-  sub.textContent='上半身だけが、這ってくる。';await wait(1.3);sub.textContent='';
+  sub.textContent='上半身だけが這ってくる。';await wait(1.3);sub.textContent='';
   G.p.pose=null;G.lock=false;G.p.dir=1;G.chase={look:1,hb:0};bar.hidden=false;
   tip.textContent='→ 走る　　息が切れたら ← 振り返る（見ている間、あれは止まる）';
   await until(()=>G.p.x>7150);
@@ -207,16 +207,16 @@ async function ending(){
   Snd.loop('wind',.06);G.hurry=true;G.lock=false;tip.textContent='';murmur('……いた！',2);
   await until(()=>G.p.x>7330);G.hurry=false;G.lock=true;G.p.dir=1;G.p.pose='n_relief';await say('よかった……。帰ろう。');G.camTo=7640;
   await tween(2.5,k=>{G.ghost.alpha=.95*k;if(k>.3)G.p.pose='n_shock'});Snd.lullaby(true);Snd.loop('drone',.12,2);
-  await say('お父さん。お母さん、帰ってきたんだよ。','なんで、入れてあげないの？');
+  await say('お父さん。お母さん、帰ってきたんだよ。','なんで入れてあげないの？');
   G.p.pose=null;G.p.auto=1;await until(()=>G.p.x>7700);G.p.auto=0;G.p.pose='n_shock';
-  await say('四年前、妻に「声が聞こえる」と言われた。','俺は、「疲れてるんだ、寝ろ」と答えた。','その夜、妻は出ていった。……俺は、追わなかった。');
-  tip.textContent='スペース：代わりに行く';tapped=false;await until(()=>tapped||G.auto);tapped=false;tip.textContent='';
-  G.p.pose='n_brave';await say('……この子は、行かせない。','俺が行く。');G.p.dir=-1;G.p.pose='n_bye';await wait(.4);await say('……ごめんな。おやすみ。');G.p.pose=null;G.p.dir=1;
+  await say('四年前、妻に「声が聞こえる」と言われた。','俺は「疲れてるんだ。寝ろ」と答えた。','その夜、妻は出ていった。……俺は、追わなかった。');
+  tip.textContent='スペース：娘の代わりに、声のほうへ行く';tapped=false;await until(()=>tapped||G.auto);tapped=false;tip.textContent='';
+  G.p.pose='n_brave';await say('……この子は行かせない。','俺が行く。');G.p.dir=-1;G.p.pose='n_bye';await wait(.4);await say('……ごめんな。おやすみ。');G.p.pose=null;G.p.dir=1;
   G.p.auto=1;await until(()=>G.p.x>7860);G.p.auto=0;
   spawn(()=>tween(2.5,k=>{G.ghost.alpha=.95*(1-k)}));await fade(0,2.6);Snd.quiet(1);G.p.show=false;await wait(1.6);Snd.door();await wait(1.6);
   // 翌晩：娘を操作する
   reset('bedroom');G.p={...G.p,who:'girl',x:L3.futon-60,dir:1,show:true};G.amb=.22;G.tint=[.75,.9,1.15];G.lights=[{x:L3.win[0],y:L3.win[1],r:560,i:.95,c:[.65,.82,1.1]}];
-  Snd.loop('wind',.04);await caption('翌晩');await fade(1,2);
+  Snd.loop('wind',.04);await caption('翌晩');await fade(1,2);await say('娘はひとりで、窓のそばにいた。');
   Snd.scream({vol:.4,len:1.9,far:1,pitch:190});await wait(2.3);G.lock=false;
   let w=false;spot(L3.win[0]-60,'耳をすます',async()=>{w=true},{y:380});
   spawn(async()=>{for(const word of [.3,.55,.75])if(!w){await wait(3.2);if(!w)Snd.scream({vol:.34,len:1.9,far:1,word,pitch:175})}});
@@ -255,7 +255,7 @@ function update(dt){
     if(b.v<=0&&b.gasp<=0){b.gasp=1;Snd.breath()}b.gasp-=dt;G.bar=b.v;
     const d=Math.abs(G.ghost.x-p.x),near=d<250;G.fear=clamp(1-d/900,.2,.95);b.risk=near&&!hold?b.risk+dt:0;
     if((b.hb=(b.hb||0)-dt)<0){b.hb=near?.55:1;Snd.heart()}
-    if(b.risk>.55){over('息づかいを、聞かれた。');return}}
+    if(b.risk>.55){over('息づかいを聞かれた。');return}}
   const g=G.ghost;if(g&&g.crawl&&g.moving!==false){g.ph=(g.ph||0)+dt*2.6;const q=Math.floor(g.ph);if(q!==g.q){g.q=q;g.pose=q%2?'ghost2':'ghost1';Snd.slap()}}
   for(const t of G.tiles){t.x+=t.vx*dt;t.y+=t.vy*dt;t.vy+=300*dt;t.r+=dt*6}G.tiles=G.tiles.filter(t=>t.y<800);
   if(G.redLight&&G.name==='balcony')G.redLight.i=.45*(G.amb/.8)*Math.pow(.5+.5*Math.sin(G.t*3.4),2);

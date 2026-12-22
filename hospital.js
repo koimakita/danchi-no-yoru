@@ -12,15 +12,15 @@ Act.AI.bed=(e,dt,p,d,ad)=>{e.nk=true;e.vh=250;e.vis=.95;const S=Act.sgn;
 const HB=[5620,6280,6900];     // もぐりこめるベッド
 const HA=9600,HALL=5200;         // ボスの廊下
 STAGES[10]={name:'夜間病棟',under:'#070a09',mute:true,loops:[['hum',.05],['room',.04]],
-  intro:['劇場の裏口を抜けると、病院の廊下だった。','駅の裏の、古い市民病院だ。夜間受付に、誰もいない。','どこかで、ナースコールが、鳴っている。'],
-  diary:['『ひとりで病院に行った。先生は「お疲れですね」と言って、薬だけくれた』','『帰って、あの人にも話した。……同じことを、言われた』'],
+  intro:['劇場の裏口を抜けると、病院の廊下だった。','駅の裏の古い市民病院だ。夜間受付には誰もいない。','どこかで、ナースコールが鳴っている。'],
+  diary:['『ひとりで病院に行った。先生は「お疲れですね」と言って、薬だけくれた』','『帰って、あの人にも話した。……同じことを言われた』'],
   start(A){A.sg={x:7700,dir:-1,st:'off',t:0,al:0};A.or=A.p.x>7400;A.morgue=A.p.x>9300;A.bt=0},
   build(L){const A=L.A;A.len=HA+HALL;A.amb=.4;A.tint=[.9,1.05,.92];A.bgk=.35;A.bgAt=7200;
     A.lights=[...[250,900,1600,2300,3000,3700,4400,5100,5800,6500,7100].map((x,i)=>({x,y:120,r:430,i:.5,c:[.85,1.1,.85],fl:i%3!==0})),...[7700,8300,8900,9400].map(x=>({x,y:120,r:420,i:.42,c:[.7,.9,1.25]})),...Array.from({length:8},(_,i)=>({x:HA+350+i*650,y:120,r:430,i:.42,c:[1.1,.7,.65],fl:true}))];
     L.g(0,3050);L.g(3230,4650);L.g(4830,HA+HALL);
     // 1 呼び出し音だけの廊下
     A.ward=[300,760,1240,1700,2160].map(x=>({x,on:false}));L.deco('pd',520,230);L.deco('pe',980,260);L.deco('be1',1020,250);L.deco('pe',1480,260);L.deco('be1',1500,250);L.deco('pd',1900,230);
-    L.at(1300,()=>murmur('……誰も、出ないのか。',2.2));
+    L.at(1300,()=>murmur('……誰も出ないのか。',2.2));
     L.at(2060,()=>{A.wq=true;return (async()=>{G.lock=true;A.p.vx=0;await wait(1.3);await say('……止まった。','「……きて……くれた……？」');G.lock=false;const e=A.en.find(e=>e.type==='bed');if(e)e.woke=true})()});
     L.tip(2200,700,'跳びこえてかわし、へばったところを殴る');L.e('bed',2480);L.stain(2480,110);
     // 2 寝台の並ぶ病棟。どれが動くかは、近づくまで分からない
@@ -34,18 +34,18 @@ STAGES[10]={name:'夜間病棟',under:'#070a09',mute:true,loops:[['hum',.05],['r
     L.phone(9430,FL,'みんな、ずっと、ボタンおしてるよ。……だれも、こないの');
     A.calls=Array.from({length:7},(_,i)=>({x:HA+720+i*640,k:0,on:true}));for(const x of [HA+1050,HA+2350,HA+3600])L.h(x,120);
     L.arena(HA,HA+HALL,A=>({name:'ナースコール',x:HA-160,y:FL+6,h:440,w:280,hp:420,pose:'nb1',stunPose:'nb4',dir:1,mul:.12,base:.12,stunT:3.4,vis:.96,
-      guide(){return this.down?'いまのうちに、殴る':'逃げながら、赤く鳴っているボタンを灯で照らす'},
-      intro:async b=>{b.pose='nb1';Snd.loop('drone',.3,.6);for(let i=0;i<5;i++){Snd.call(.16);await wait(.42-.06*i)}G.shake=8;await say('廊下を、肉の壁が、ふさいでいる。','口は、ぜんぶ、テープでふさがれている。','何十本もの手が、いっせいに、ボタンを押した。');
-        A.tipLock=true;tip.textContent='逃げながら、赤く鳴っているボタンを照らす。……応えてやる';if(Save.d.easy)A.tipLock=false;else spawn(async()=>{await wait(7);tip.textContent='';A.tipLock=false})},
+      guide(){return this.down?'いまのうちに、殴る':'逃げながら、赤く光っているボタンを灯で照らす'},
+      intro:async b=>{b.pose='nb1';Snd.loop('drone',.3,.6);for(let i=0;i<5;i++){Snd.call(.16);await wait(.42-.06*i)}G.shake=8;await say('廊下を肉の壁がふさいでいる。','口は、ぜんぶテープでふさがれている。','何十本もの手が、いっせいにボタンを押した。');
+        A.tipLock=true;tip.textContent='逃げながら、赤く光っているボタンを照らす。……応えてやる';if(Save.d.easy)A.tipLock=false;else spawn(async()=>{await wait(7);tip.textContent='';A.tipLock=false})},
       async ai(b){const p=A.p,r=b.rage();let sl=A.t+1.8,f=-1;b.mul=.12;
         await b.until(()=>{const dt=G.dt,gap=p.x-b.x;b.dir=1;b.x+=clamp(165+(gap-420)*.7,r?175:150,460)*dt;b.x=Math.max(b.x,HA-160);
           const q=Math.floor(A.t*2.6);if(q!==f){f=q;Snd.slap();if(q%2)G.shake=Math.max(G.shake,3)}b.pose=A.t>sl-.75?'nb3':q%2?'nb2':'nb1';
           if(gap<215)Act.hurt({x:b.x},{push:560});
           if(A.t>sl){sl=A.t+(r?1.7:2.4);const x=p.x+p.vx*.6;slamAt(x,130,{tell:.75,y:FL-230,h:230,draw:(c,z,a)=>{c.globalAlpha=a;for(let j=0;j<3;j++)R.sprite('ha4',z.x+22+j*42,FL+10,160,{rot:-1.4});c.globalAlpha=1}})}
           // 廊下が終わらない：灯りが落ちて、同じ所へ戻る
-          if(p.x>HA+HALL-760&&!A.black){A.black=.7;Snd.click();const m=HALL-1500;p.x-=m;b.x-=m;A.cam-=m;A.safe=[p.x,FL];A.zones=[];A.shots=[];A.calls.forEach(c=>{c.on=true;c.k=0});murmur(A.lp?'……まだ、鳴っている。':'廊下が、終わらない。',2.2);A.lp=true}
+          if(p.x>HA+HALL-760&&!A.black){A.black=.7;Snd.click();const m=HALL-1500;p.x-=m;b.x-=m;A.cam-=m;A.safe=[p.x,FL];A.zones=[];A.shots=[];A.calls.forEach(c=>{c.on=true;c.k=0});murmur(A.lp?'……まだ鳴っている。':'廊下が、終わらない。',2.2);A.lp=true}
           return false})},
-      outro:async()=>{Snd.loop('drone',0,.5);await say('「……はい。……どうしましたか」','赤い灯が、ひとつずつ、消えていく。','「……やっと……きて、くれた」','床に、古いカルテが落ちていた。','住所の欄に、市営住宅、四〇三号室。……妻の、名前だ。','『異常なし。疲労。経過を見る』','妻は、ここにも、ひとりで来ていたんだ。')}}))},
+      outro:async()=>{Snd.loop('drone',0,.5);await say('「……はい。……どうしましたか」','赤い灯が、ひとつずつ消えていく。','「……やっと……きて、くれた」','床に古いカルテが落ちていた。','住所の欄に「市営住宅　四〇三号室」。……妻の名前だ。','『異常なし。疲労。経過を見る』','妻は、ここにもひとりで来ていたんだ。')}}))},
   tick(A,dt){const p=A.p,D=STAGES[10],s=A.sg;if(A.black>0)A.black-=dt;
     // 呼び出し音：奥の部屋に近いほど、速く、大きい
     if(!A.wq&&p.x<2100){const k=clamp(p.x/2060,0,1);if((A.bt-=dt)<0){A.bt=lerp(1.9,.34,k);Snd.call(.03+.12*k);const n=1+Math.floor(k*4.4);A.ward.forEach((w,i)=>w.on=i>=5-n)}A.fear=.25*k}
@@ -65,7 +65,7 @@ STAGES[10]={name:'夜間病棟',under:'#070a09',mute:true,loops:[['hum',.05],['r
   surgeon(A,dt){const p=A.p,s=A.sg,D=STAGES[10];if(A.or)return;
     if(p.x>7230){A.or=true;s.st='off';spawn(()=>operate(A));return}
     if(p.x<5120)return;p.bat=Act.maxBat();s.t+=dt;
-    if(s.st==='off'){s.st='walk';s.x=p.x+900;s.t=0;s.go=p.x+300;Snd.quiet(.4);Snd.loop('room',.03);A.tipLock=true;tip.textContent=matchMedia('(pointer:coarse)').matches?'「灯」を押しながら歩くと、足音がしない':'X を押しながら歩くと、足音がしない';murmur('……医者、か？　目が、ない。',2.8);A.fear=.3;return}
+    if(s.st==='off'){s.st='walk';s.x=p.x+900;s.t=0;s.go=p.x+300;Snd.quiet(.4);Snd.loop('room',.03);A.tipLock=true;tip.textContent=matchMedia('(pointer:coarse)').matches?'「灯」を押しながら歩くと、足音がしない':'X を押しながら歩くと、足音がしない';murmur('……医者か？　目がない。',2.8);A.fear=.3;return}
     const n=D.noisy(p),d=p.x-s.x,ad=Math.abs(d);if(n&&ad<1100){s.hear=1.1;s.go=p.x}else s.hear=(s.hear||0)-dt;
     // もぐりこむ場面：呼び出し音で、こちらへ来る
     const bed=HB.find(x=>Math.abs(x-p.x)<95&&p.on),still=Math.abs(p.vx)<20&&p.st==='free';p.under=!!bed&&still;
@@ -95,13 +95,13 @@ STAGES[10].lightsX=A=>{const L=[],s=A.sg;if(!A.or&&s.st!=='off'&&s.st!=='call')L
 
 // 手術台：連打して、ベルトを引きちぎる
 async function operate(A){const p=A.p;G.lock=true;p.vx=0;A.fear=0;A.tipLock=true;tip.textContent='';Snd.slam();G.shake=14;Snd.crunch();await fade(0,.12);await wait(1.5);
-  A.cut={img:'cut10',t:G.t,slow:true};Snd.loop('hum',.09);await fade(1,1.4);await say('……体が、動かない。','「……お疲れ、ですね」');
+  A.cut={img:'cut10',t:G.t,slow:true};Snd.loop('hum',.09);await fade(1,1.4);await say('……体が動かない。','「……お疲れ、ですね」');
   for(let ok=false;!ok;){let v=.12,k=0,sw=0;bar.hidden=false;tip.textContent='連打して、ベルトを引きちぎれ';tapped=false;Snd.saw(6.5);
     await until(()=>{const dt=G.dt;if(tapped){tapped=false;v+=.062;G.shake=Math.max(G.shake,5);Snd.clang()}v=Math.max(0,v-.09*dt);k+=dt/7.5;A.cut.z=k*.55;G.fear=.3+.7*k;if((sw-=dt)<0){sw=.5-.25*k;Snd.heart()}bar.firstElementChild.style.width=clamp(v,0,1)*100+'%';G.shake=Math.max(G.shake,k*5);ok=v>=1;return ok||k>=1});
     bar.hidden=true;tip.textContent='';Snd.sawOff();
     if(!ok){Snd.hurt();Snd.crunch();G.fade=0;p.hp=Math.max(1,p.hp-2);await wait(.9);G.fade=1;murmur('……まだ、動く。もう一度だ。',1.6);await wait(1)}}
   Snd.crash();G.shake=16;await fade(0,.2);A.cut=null;p.x=7480;p.y=FL;p.vx=p.vy=0;p.dir=1;A.safe=[p.x,p.y];A.sg.st='off';p.under=false;Act.camera(0,true);Snd.loop('hum',.04);A.stains.push({x:7480,y:FL,r:70,t:-9,q:.4,keep:true});
-  await wait(1);await fade(1,1.2);await say('……地下だ。','並んでいるのは、ぜんぶ、遺体袋か。');A.tipLock=false;G.lock=false}
+  await wait(1);await fade(1,1.2);await say('……地下だ。','並んでいるのは、ぜんぶ遺体袋か。');A.tipLock=false;G.lock=false}
 // 入口：内容を知らせて、飛ばせるようにする
 async function runHospital(){const e=epoch;G={...G,name:'memo',s:null,act:null,lock:true,fade:0,pic:null};Act.hud(false);Snd.music(null);Snd.quiet(.3);
   const q=await ask('第'+nth(10)+'夜「夜間病棟」','この面には、手術や遺体、体の変形など、とくにきつい表現があります。飛ばしても、物語は最後まで遊べます。日記の一枚も、受け取れます。',['入る','飛ばす']);if(e!==epoch)throw CANCEL;

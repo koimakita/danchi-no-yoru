@@ -26,7 +26,7 @@ const LEFT={
   init(A){return {d:Array.from({length:9},(_,i)=>({x:-520-i*88-(i*37%30),o:i*1.7,dn:0})),big:0}},
   tick(A,L,dt){const p=A.p;let near=0;for(const q of L.d){q.f=L.look;if(!q.gone&&Math.abs(q.x-p.x)<75&&!(q.q>0)&&Math.abs(p.vx)>60){q.q=1.2;Snd.quack();q.hop=.35}q.q=(q.q||0)-dt;q.hop=Math.max(0,(q.hop||0)-dt);if(!q.gone)near+=Math.abs(q.x-p.x)<420}
     if(p.x<-560){L.t=(L.t||0)+dt;once(L,'a',()=>murmur('……なんで、こんなところにアヒルが。',2.6))}
-    if(L.t>3.4&&!L.look){L.look=1;Snd.quiet(.1);Snd.quack();Snd.heart();spawn(async()=>{await wait(1.8);murmur('……いま、いっせいに、こっちを見たよな。',2.8)})}
+    if(L.t>3.4&&!L.look){L.look=1;Snd.quiet(.1);Snd.quack();Snd.heart();spawn(async()=>{await wait(1.8);murmur('……いま、いっせいにこっちを見たよな。',2.8)})}
     if(L.t>5.6){const v=L.d.filter(q=>!q.gone).sort((a,b)=>Math.abs(b.x-p.x)-Math.abs(a.x-p.x))[0];if(!L.v&&v){L.v=v;Snd.splash()}if(L.v){L.v.dn+=dt;if(L.v.dn>1.1){L.v.gone=true;L.v=null;L.t=5.3;if(L.d.filter(q=>!q.gone).length<=1&&!L.end){L.end=true;found(3);const z=L.d.find(q=>!q.gone);if(z){z.f3=true;L.t=-1e9;Snd.quack(.5);murmur('「があ」',2)}}}}}},
   front(A,L,x){const Y=Math.min(A.water.y+10,FL+2);for(const q of L.d){if(q.gone)continue;const y=Y+Math.sin(A.t*2+q.o)*3-Math.sin(q.hop/.35*3.14)*26+q.dn*100,h=q.f3?92:54;
       if(q.dn>0){R.sprite('ha4',q.x+6,Y+95-Math.sin(Math.min(1,q.dn/1.1)*3.14)*75,150,{rot:-1.5})}
@@ -49,7 +49,7 @@ const LEFT={
   init(A){return {c:[[-470,1],[-620,3],[-770,2],[-930,5],[-1080,4],[-1300,6]].map(([x,k])=>({x,k}))}},
   tick(A,L,dt){const p=A.p;for(const c of L.c){const ad=Math.abs(p.x-c.x);if(c.k<6&&ad<150&&!(c.m>0)){c.m=4;Snd.meow(.8+c.k*.13)}c.m=(c.m||0)-dt;
       if(c.k<6&&p.st==='atk'&&ad<140&&!c.run){c.run=1;Snd.meow(1.5)}if(c.run){c.x-=520*dt;c.y=Math.abs(Math.sin(A.t*14))*-24}}
-    if(p.x<-420)once(L,'a',()=>murmur('猫の、集会だ。',2));
+    if(p.x<-420)once(L,'a',()=>murmur('猫の集会だ。',2));
     const z=L.c[5];if(Math.abs(p.x-z.x)<190&&!L.b){L.b=true;found(5);spawn(async()=>{await wait(.7);murmur('「……なんだ。人間か」',2.4);await wait(3);murmur('「娘さんなら、先週からずっと、窓の外を見てるよ」',3.2);await wait(3.8);murmur('「ほら、行った行った。こっちは会議中だ」',3)})}},
   back(A,L,x){for(const c of L.c)R.sprite('lf_c'+c.k,c.x,FL+5+(c.y||0),c.k===6?128:c.k===3?66:96,{dir:c.run?-1:c.k===6?1:A.p.x>c.x?1:-1,sq:1+Math.sin(A.t*2+c.k)*.012})},
   light:(A,L)=>[{x:-780,y:420,r:560,i:.6,c:[1.1,.95,.8]},{x:-1300,y:500,r:240,i:.5,c:[1,.95,.85]}]},
@@ -71,7 +71,7 @@ const LEFT={
     if(L.st===2&&L.t>1.5){once(L,'b',()=>murmur('……。',1.4));if(L.t>3.2){L.st=3;L.t=0;Snd.buzzer();murmur('『ブーーッ。　定員オーバーです』',2.4)}}
     if(L.st===3&&L.t>2.6){L.st=4;L.t=0;found(7);murmur('「……すみません」「すみません」「次ので」',2.6)}
     if(L.st===4&&L.t>2.4){L.st=5;L.t=0;Snd.door();spawn(async()=>{await wait(1.2);murmur('……階段で行こう。',2.2)})}
-    if(L.st===5&&ad>700){L.st=6}if(L.st===6&&ad<90&&still(L,p,dt)>.7){L.st=7;L.t=0;Snd.door()}if(L.st===7&&L.t>.6)once(L,'c',()=>murmur('空だ。……乗らないほうが、いい気がする。',3))},
+    if(L.st===5&&ad>700){L.st=6}if(L.st===6&&ad<90&&still(L,p,dt)>.7){L.st=7;L.t=0;Snd.door()}if(L.st===7&&L.t>.6)once(L,'c',()=>murmur('空だ。……乗らないほうがいい気がする。',3))},
   back(A,L,x){const k=L.st>=2&&L.st<=4?3:L.st===7?2:1;R.sprite('lf_e'+k,L.x+(L.st===3?Act.rnd(-1.5,1.5):0),FL+4,330)},
   light:(A,L)=>[{x:L.x,y:FL-180,r:380,i:L.st===3?(Math.floor(L.t*6)%2?1:.4):.85,c:L.st===3?[1.4,.5,.4]:[1.15,1,.7]}]},
 
@@ -83,7 +83,7 @@ const LEFT={
     if(L.st===0&&L.in>2.5){L.st=1;L.t=0;murmur('……いま、少し遅れなかったか。',2.6)}
     if(L.st===1&&L.in>7&&ad<130&&still(L,p,dt)>1){L.st=2;L.t=0;L.mx=p.x;Snd.loop('drone',.2,1);G.fear=.3;L.dir=p.dir}
     if(L.st===2&&L.t>1.6){L.st=3;L.t=0;L.dir=L.dir||1;murmur('……おい。どこへ行く。',2.6)}
-    if(L.st===3){L.mx-=150*dt;if(L.mx<L.x-260){L.st=4;L.t=0;found(8);Snd.loop('drone',.1,1);spawn(async()=>{await wait(1.6);murmur('鏡の中には、もう、誰もいない。',3)})}}},
+    if(L.st===3){L.mx-=150*dt;if(L.mx<L.x-260){L.st=4;L.t=0;found(8);Snd.loop('drone',.1,1);spawn(async()=>{await wait(1.6);murmur('鏡の中には、もう誰もいない。',3)})}}},
   back(A,L,x){const h=440,im=R.img.lf_mirror,w=im.width*h/im.height,X=L.x-w/2,Y=FL-h+6;x.drawImage(im,X,Y,w,h);if(L.st===4)return;
     const q=L.h[0];if(!q)return;x.save();x.beginPath();x.rect(X+w*MIR[0],Y+h*MIR[1],w*MIR[2],h*MIR[3]);x.clip();let n,dir=-q.dir,mx=L.x+(q.x-L.x)*.92,y=q.y-26;
     const mv=Math.abs(q.vx)>30;n=q.st==='atk'?(q.pt<.1?'da1':'da2'):q.st==='light'?'da6':q.st==='dodge'?'dm5':!q.on?(q.vy<80?'dm3':'dm4'):mv?'dr'+(Math.floor(q.ph)%6+1):'dm1';dir=q.dir;
