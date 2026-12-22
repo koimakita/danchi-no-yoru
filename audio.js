@@ -61,6 +61,9 @@ const Snd=(()=>{
     if(name==='siren'){const o=O('sine',770,.5),l=ac.createOscillator(),lg=ac.createGain();l.type='square';l.frequency.value=.38;lg.gain.value=95;l.connect(lg).connect(o.frequency);l.start()}
     if(name==='static'){N('highpass',2400,.4,.5);N('bandpass',900,.5,.3)}
     if(name==='room'){N('lowpass',420,.4,.5)}
+    if(name==='rain'){N('highpass',1500,.3,.35);N('lowpass',700,.4,.5);N('bandpass',3800,.6,.12)}
+    if(name==='street'){N('lowpass',240,.5,.6);N('bandpass',900,.4,.05)}
+    if(name==='rumble'){N('lowpass',110,.8,1.2);N('bandpass',520,1,.12)}
     return g}
   function loop(name,v,time=.6){if(!ac)return;const g=loops[name]||(loops[name]=make(name));g.gain.cancelScheduledValues(ac.currentTime);g.gain.setTargetAtTime(v,ac.currentTime,time/3)}
   const quiet=(t=.1)=>Object.keys(loops).forEach(k=>loop(k,0,t));
@@ -110,8 +113,27 @@ const Snd=(()=>{
         if(b===0||boss&&b%4===0){O('sawtooth',hz(root+bass[bar%4]),boss?.3:.22,at,boss?sp*3.6:sp*15,lp)}
         const m=mel[(step+(bar%4===3?5:0))%32];if(m!=null){const f=hz(root+24+m);O('triangle',f,.17,at,.9);O('sine',f*2.003,.06,at,.5)}
         step++;at+=sp}};me.id=setInterval(tick,90);tick()}
+  // ---- オープニングの音 ----
+  // 受話器の向こうで、ぐちぐち言う声：電話の帯域にしぼった、言葉にならない早口。stop() で切る
+  function gripe(vol=.5){if(!ac)return()=>{};const v=gain(0),band=filt('bandpass',1300,.7,filt('highpass',380,.7,v)),o=ac.createOscillator(),F=[filt('bandpass',700,5,band),filt('bandpass',1200,6,band),filt('bandpass',2500,7,band)];
+    o.type='sawtooth';o.frequency.value=125;F.forEach(f=>o.connect(f));o.start();let t=ac.currentTime+.05,end=false;
+    const plan=()=>{if(end)return;while(t<ac.currentTime+1.2){const pause=Math.random()<.12,len=pause?.25+Math.random()*.35:.07+Math.random()*.12;
+      if(!pause){const p=110+Math.random()*55+(Math.random()<.15?45:0);o.frequency.setValueAtTime(p,t);o.frequency.linearRampToValueAtTime(p*(.85+Math.random()*.2),t+len);
+        v.gain.setTargetAtTime(vol*(.6+Math.random()*.4),t,.012);v.gain.setTargetAtTime(vol*.08,t+len*.7,.02);
+        const fm=[[700,1200],[400,2200],[600,1000],[300,2400],[500,1700]][Math.floor(Math.random()*5)];F[0].frequency.setValueAtTime(fm[0],t);F[1].frequency.setValueAtTime(fm[1],t)}
+      else v.gain.setTargetAtTime(0,t,.03);t+=len}};
+    plan();const id=setInterval(plan,400);
+    return()=>{end=true;clearInterval(id);v.gain.cancelScheduledValues(ac.currentTime);v.gain.setTargetAtTime(0,ac.currentTime,.02);setTimeout(()=>o.stop(),300)}}
+  const opfx={
+    busy:()=>{for(let i=0;i<4;i++)tone('sine',400,400,.07,.45,0,.15+i*1)},          // ツー、ツー
+    kid:()=>scream({vol:.05,len:.35+Math.random()*.4,word:1,pitch:650+Math.random()*350,far:1}),
+    thunder:()=>{burst(70,.7,.9,3.5,'lowpass',1);burst(160,1,.5,1.6,'lowpass',1,.15)},
+    rail:()=>{burst(300,2,.5,.09,'bandpass',0);burst(300,2,.45,.09,'bandpass',0,.13)},   // ガタン、ゴトン
+    boom:()=>{tone('sine',80,26,1,3.2);burst(60,.8,.9,2.4,'lowpass',1)},
+    paper:()=>burst(2600,1.5,.12,.25,'bandpass',1),
+    hang:()=>{burst(500,3,.6,.06,'bandpass');burst(1800,4,.25,.05,'bandpass',0,.02)}};
   const duck=on=>{if(out)out.gain.setTargetAtTime(on?.12:.8,ac.currentTime,.1)};
-  const api={music,duck,...act,probe:n=>vb[n]?{sec:+vb[n].duration.toFixed(2),peak:+vb[n].getChannelData(0).reduce((a,b)=>Math.max(a,Math.abs(b)),0).toFixed(2)}:null,voice,hush,init,on,step,knock,click,crash,door,slap,scream,lullaby,heart,breath,loop,quiet,state:()=>ac&&ac.state};
+  const api={music,duck,gripe,op:opfx,...act,probe:n=>vb[n]?{sec:+vb[n].duration.toFixed(2),peak:+vb[n].getChannelData(0).reduce((a,b)=>Math.max(a,Math.abs(b)),0).toFixed(2)}:null,voice,hush,init,on,step,knock,click,crash,door,slap,scream,lullaby,heart,breath,loop,quiet,state:()=>ac&&ac.state};
   for(const k of [...Object.keys(act),'hush','step','knock','click','crash','door','slap','scream','lullaby','heart','breath']){const f=api[k];api[k]=(...a)=>{if(ac)f(...a)}}
   return api;
 })();

@@ -14,7 +14,7 @@ let last=0,raf=0;
 function frame(now){if(!G.run)return;const dt=Math.min(.05,(now-last)/1000);last=now;
   if(!G.pause){for(let i=0;i<(G.speed||1);i++)update(dt);draw()}raf=requestAnimationFrame(frame)}
 function start(fn){const o=G||{};cancelAnimationFrame(raf);G={t:o.t||0,run:true,speed:o.speed,auto:o.auto,god:o.god,fails:0};ui.hidden=true;tapped=false;Snd.init();last=performance.now();play(fn);raf=requestAnimationFrame(frame)}
-const story=fn=>async()=>{const e=epoch;tip.textContent='読み込み中……';await R.load('story');await R.load('left1');if(e!==epoch)throw CANCEL;tip.textContent='';play(fn)};
+const story=(fn,op)=>async()=>{const e=epoch;tip.textContent='読み込み中……';const ld=Promise.all([R.load('story'),R.load('left1')]);if(op){tip.textContent='';await Opening.play()}await ld;if(e!==epoch)throw CANCEL;tip.textContent='';play(fn)};   // op：はじめから遊ぶときは、オープニングを見せる
 const stageFn=n=>n===1?story(living):n===9?runMemory:n===10?runHospital:n===11?()=>runStage(11):()=>runStage(n);
 // ---- 題名の画面 ----
 const ALL_OPEN=true;   // 制作中は、どの面からでも遊べる。完成したら false にして、順番に進まないと開かないようにする
@@ -23,7 +23,8 @@ function title(msg){Act.hud(false);$('pause').hidden=true;ui.hidden=false;const 
   const mm=c===4&&!Save.d.memo,bb=c===4&&Save.d.memo&&!Save.d.bell,hh=c===6&&!Save.d.hosp,nx=bb?11:hh?10:c+1;   // 幕間の手前で止めていたら、そこから
   if(mm)add('つづきから　幕間',()=>start(runMemory),'main');
   else if(c>0&&c<8)add('つづきから　第'+nth(nx)+'夜',()=>start(stageFn(nx)),'main');
-  add(c>0?'はじめから':'はじめる',()=>start(stageFn(1)),c>0&&c<8?'':'main');
+  add(c>0?'はじめから':'はじめる',()=>start(story(living,true)),c>0&&c<8?'':'main');
+  add('オープニングを見る',()=>start(async()=>{await Opening.play();quitToTitle()}));
   if(c<1&&!ALL_OPEN)add('戦いから始める　第二夜',()=>start(stageFn(2)));
   add('むずかしさ：'+(Save.d.easy?'やさしい':'ふつう'),()=>{Save.d.easy=!Save.d.easy;Save.put();title()});
   {const M={once:'はじめだけ',all:'いつも',off:'出さない'},nx={once:'all',all:'off',off:'once'};add('操作の説明：'+M[Save.d.tipMode||'once'],()=>{Save.d.tipMode=nx[Save.d.tipMode||'once'];Save.put();title()})}
@@ -35,7 +36,8 @@ function pause(on){if(!G.act||!ui.hidden)return;G.pause=on;$('pause').hidden=!on
 $('pausebtn').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);
 const kyuL=()=>$('kyubtn').textContent='文字：'+(Save.d.kyu?'旧字体':'今の字');kyuL();$('kyubtn').onclick=()=>{KYU.set(!Save.d.kyu);kyuL()};
 $('retry').onclick=()=>{const A=G.act;pause(false);play(()=>runStage(A.n,A.cp,true))};
-$('quit').onclick=()=>{pause(false);play(async()=>{});G.run=false;G.act=null;Snd.quiet(.1);Snd.music(null);title()};
+const quitToTitle=()=>{play(async()=>{});G.run=false;G.act=null;Snd.quiet(.1);Snd.music(null);title()};
+$('quit').onclick=()=>{pause(false);quitToTitle()};
 addEventListener('keydown',e=>{if((e.key==='Escape'||e.key==='p')&&G.act)pause(!G.pause)});
 addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 G={t:0};
