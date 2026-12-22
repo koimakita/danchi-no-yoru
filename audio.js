@@ -76,6 +76,8 @@ const Snd=(()=>{
     solid(){tone('sine',330,660,.16,.22,1);burst(3000,4,.12,.12)},
     vanish(){burst(1500,.6,.4,.6,'bandpass',1);tone('sine',420,70,.25,.6,1)},
     slam(){burst(90,1,2,.35,'lowpass');burst(500,1,.6,.18);tone('sine',90,32,.9,.4)},
+    bell(v=.4){for(const d of [0,.13]){tone('sine',2350,2340,v*.3,.9,1,d);tone('sine',3530,3520,v*.14,.6,1,d);tone('triangle',1180,1175,v*.08,.5,1,d)}},   // 自転車のベル
+    train(){burst(120,.8,.7,3.2,'lowpass');burst(420,1.5,.25,3,'bandpass');for(let i=0;i<10;i++)burst(900,4,.12,.08,'bandpass',0,i*.3)},
     call(v=.1){tone('square',988,988,v*.35,.16,1);tone('square',784,784,v*.35,.2,1,.17)},   // ナースコール
     saw(len=6){act.sawOff();const t=ac.currentTime,g=gain(0),o=ac.createOscillator(),f=filt('bandpass',2600,4,g);o.type='sawtooth';o.frequency.setValueAtTime(90,t);o.frequency.linearRampToValueAtTime(230,t+len);g.gain.linearRampToValueAtTime(.02,t+.5);g.gain.linearRampToValueAtTime(.32,t+len);g.gain.linearRampToValueAtTime(0,t+len+1.2);o.connect(f);o.start(t);o.stop(t+len+1.3);act.sw=g},
     sawOff(){if(act.sw){act.sw.gain.cancelScheduledValues(ac.currentTime);act.sw.gain.setTargetAtTime(0,ac.currentTime,.05);act.sw=null}},
@@ -96,7 +98,7 @@ const Snd=(()=>{
   function music(n,boss){if(!ac)return;if(mu){const m=mu;mu=null;clearInterval(m.id);m.g.gain.setTargetAtTime(0,ac.currentTime,.25)}if(!n)return;
     const g=gain(0);g.gain.setTargetAtTime(boss?.75:.5,ac.currentTime,.5);const wet=ac.createGain();wet.gain.value=.5;g.connect(wet).connect(Snd.rev);
     let seed=n*97+(boss?31:0);const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-    const root=[0,0,38,36,41,39,37,43,34,0,33][n],bpm=(boss?[0,0,124,108,100,132,118,128,122,0,138]:[0,0,84,72,76,92,80,104,78,0,60])[n],sp=60/bpm/4;
+    const root=[0,0,38,36,41,39,37,43,34,0,33,40][n],bpm=(boss?[0,0,124,108,100,132,118,128,122,0,138,126]:[0,0,84,72,76,92,80,104,78,0,60,88])[n],sp=60/bpm/4;
     const mel=Array.from({length:32},()=>rnd()<(boss?.42:.2)?SC[Math.floor(rnd()*SC.length)]:null),bass=Array.from({length:4},()=>[0,0,1,-4][Math.floor(rnd()*4)]);
     const dr=Array.from({length:16},(_,i)=>i%8===0?1:boss?(i%4===2?.6:rnd()<.3?.35:0):(i===10&&rnd()<.6?.5:0));
     const me=mu={g};let step=0,at=ac.currentTime+.15;const hz=k=>440*Math.pow(2,(k-69)/12);

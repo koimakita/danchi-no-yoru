@@ -15,19 +15,19 @@ function frame(now){if(!G.run)return;const dt=Math.min(.05,(now-last)/1000);last
   if(!G.pause){for(let i=0;i<(G.speed||1);i++)update(dt);draw()}raf=requestAnimationFrame(frame)}
 function start(fn){const o=G||{};cancelAnimationFrame(raf);G={t:o.t||0,run:true,speed:o.speed,auto:o.auto,god:o.god,fails:0};ui.hidden=true;tapped=false;Snd.init();last=performance.now();play(fn);raf=requestAnimationFrame(frame)}
 const story=fn=>async()=>{const e=epoch;tip.textContent='読み込み中……';await R.load('story');await R.load('left1');if(e!==epoch)throw CANCEL;tip.textContent='';play(fn)};
-const stageFn=n=>n===1?story(living):n===9?runMemory:n===10?runHospital:()=>runStage(n);
+const stageFn=n=>n===1?story(living):n===9?runMemory:n===10?runHospital:n===11?()=>runStage(11):()=>runStage(n);
 // ---- 題名の画面 ----
 const ALL_OPEN=true;   // 制作中は、どの面からでも遊べる。完成したら false にして、順番に進まないと開かないようにする
 function title(msg){Act.hud(false);$('pause').hidden=true;ui.hidden=false;const c=Save.d.clear,b=$('menu');b.innerHTML='';if(msg)$('msg').textContent=msg;
   const add=(t,fn,cl='')=>{const q=document.createElement('button');q.innerHTML=t;q.className=cl;q.onclick=fn;b.append(q);return q};
-  const mm=c===4&&!Save.d.memo,hh=c===6&&!Save.d.hosp;   // 幕間の手前で止めていたら、そこから
+  const mm=c===4&&!Save.d.memo,bb=c===4&&Save.d.memo&&!Save.d.bell,hh=c===6&&!Save.d.hosp,nx=bb?11:hh?10:c+1;   // 幕間の手前で止めていたら、そこから
   if(mm)add('つづきから　幕間',()=>start(runMemory),'main');
-  else if(c>0&&c<8)add('つづきから　第'+nth(hh?10:c+1)+'夜',()=>start(stageFn(hh?10:c+1)),'main');
+  else if(c>0&&c<8)add('つづきから　第'+nth(nx)+'夜',()=>start(stageFn(nx)),'main');
   add(c>0?'はじめから':'はじめる',()=>start(stageFn(1)),c>0&&c<8?'':'main');
   if(c<1&&!ALL_OPEN)add('戦いから始める　第二夜',()=>start(stageFn(2)));
   add('むずかしさ：'+(Save.d.easy?'やさしい':'ふつう'),()=>{Save.d.easy=!Save.d.easy;Save.put();title()});
-  const g=$('sel');g.innerHTML='';g.hidden=c<1&&!ALL_OPEN;if(c>0||ALL_OPEN)for(const n of ORDER){const q=document.createElement('button'),ok=ALL_OPEN||(n===10?c>=6:n===7?c>=7||c===6&&Save.d.hosp:n<=c+1);q.disabled=!ok;q.innerHTML=ok?`<small>第${nth(n)}夜${Save.d.diary.includes(n)?'　◆':''}</small>${n===10?'夜間病棟':NAMES[n-1]}`:'<small>　</small>――';q.onclick=()=>start(stageFn(n));g.append(q);if(n===4&&(c>=4||ALL_OPEN)){const m=document.createElement('button');m.innerHTML='<small>幕間</small>押し入れ';m.onclick=()=>start(runMemory);g.append(m)}}
-  $('log').textContent=c>0?`妻の日記　${Save.d.diary.length}／8枚（◆は見つけた面）${Save.d.left.length?`　　寄り道　${Save.d.left.length}／8`:''}`:''}
+  const g=$('sel');g.innerHTML='';g.hidden=c<1&&!ALL_OPEN;if(c>0||ALL_OPEN)for(const n of ORDER){const q=document.createElement('button'),ok=ALL_OPEN||(n===10?c>=6:n===7?c>=7||c===6&&Save.d.hosp:n===11?c>=5||c===4&&Save.d.memo:n===5?c>=5||c===4&&Save.d.bell:n<=c+1);q.disabled=!ok;q.innerHTML=ok?`<small>第${nth(n)}夜${Save.d.diary.includes(n)?'　◆':''}</small>${n===10?'夜間病棟':n===11?'ベルの鳴る道':NAMES[n-1]}`:'<small>　</small>――';q.onclick=()=>start(stageFn(n));g.append(q);if(n===4&&(c>=4||ALL_OPEN)){const m=document.createElement('button');m.innerHTML='<small>幕間</small>押し入れ';m.onclick=()=>start(runMemory);g.append(m)}}
+  $('log').textContent=c>0?`妻の日記　${Save.d.diary.length}／9枚（◆は見つけた面）${Save.d.left.length?`　　寄り道　${Save.d.left.length}／8`:''}`:''}
 // ---- 一時停止 ----
 function pause(on){if(!G.act||!ui.hidden)return;G.pause=on;$('pause').hidden=!on;Snd.duck(on);if(on)$('resume').focus()}
 $('pausebtn').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);
@@ -38,6 +38,6 @@ addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 G={t:0};
 if(!R.ok)$('msg').textContent='このブラウザではWebGLが使えないため、表示できません。';
 else try{R.init();title();const q=new URLSearchParams(location.search),n=+q.get('stage'),sc=+q.get('scene');   // ?stage=1〜10、1面の途中は ?scene=1〜5
-  if(n>=1&&n<=10||sc)$('menu').firstChild.onclick=()=>start(sc?story(SCENES[clamp(sc,1,5)-1]):stageFn(n))}
+  if(n>=1&&n<=11||sc)$('menu').firstChild.onclick=()=>start(sc?story(SCENES[clamp(sc,1,5)-1]):stageFn(n))}
 catch(e){$('msg').textContent='表示できませんでした：'+(e.message||e);console.error(e)}
 addEventListener('unhandledrejection',e=>{if(e.reason!==CANCEL&&e.reason?.message){tip.textContent=e.reason.message}});

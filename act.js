@@ -199,7 +199,7 @@ const Act=(()=>{
     if(free){
       const lt=!lk&&keys.x&&p.bat>0&&!p.empty;if(p.bat<=0&&keys.x)p.empty=true;if(!keys.x||p.bat>25)p.empty=false;p.st=lt?'light':'free';
       if(ax&&!(lt&&ax!==p.dir&&A.p.hold))p.dir=ax;
-      const v=ax*(lt?190:335)*sl*(p.auto?.6:1);p.vx+=(v-p.vx)*(1-Math.exp(-dt*(p.on?16:8)));
+      const v=ax*(lt?190:335)*sl*(p.auto?.6:1)*(p.wrap>0?.55:1);p.vx+=(v-p.vx)*(1-Math.exp(-dt*(p.on?16:8)));
       if(!lk){p.chain=(p.chain||0)-dt;
         if(take('c',.12)&&p.cd<=0)dodge(p,ax);
         else if(take('z')){p.combo=p.chain>0?Math.min(2,(p.combo+1)%3):0;attack(p,ax)}}}
@@ -355,7 +355,7 @@ const Act=(()=>{
     if(e.spin&&e.st==='go'){x.save();x.translate(e.x,e.y);x.scale(Math.cos(e.spin),1);R.sprite(n,0,0,e.h,{alpha:al});x.restore()}
     else{if(e.seen==null&&e.x>A.cam-20&&e.x<A.cam+VW+20&&!e.boss){e.seen=G.t;if(e.ghost)fx('ring',e.x,e.y-e.h*.5,{life:.6})}const ap=e.seen!=null?clamp((G.t-e.seen)/.7,0,1):1,still=!e.dead&&(e.st==='idle'||!e.st||e.boss);
       const sq=still?1+Math.sin(G.t*(e.boss?1.6:2.3)+e.x*.01)*(e.boss?.009:.014):1;
-      R.sprite(e.dead&&e.type==='walker'?'wa5':n,e.x+j,e.y+3,e.vh||e.h,{dir:(e.front?1:e.dir)*(e.face||1),alpha:al*(e.ghost?.35+.65*ap:1),sway:(faint?5:e.sway||0)+(e.ghost?14*(1-ap):0),t:G.t,rot:e.rot||0,sq,tone:e.vis&&!e.trick?null:A.tone})}
+      R.sprite(e.dead&&e.type==='walker'?'wa5':e.dead&&e.type==='wrap'?'wr5':n,e.x+j,e.y+3,e.vh||e.h,{dir:(e.front?1:e.dir)*(e.face||1),alpha:al*(e.ghost?.35+.65*ap:1),sway:(faint?5:e.sway||0)+(e.ghost?14*(1-ap):0),t:G.t,rot:e.rot||0,sq,tone:e.vis&&!e.trick?null:A.tone})}
     if(e.flash>0){x.save();x.globalCompositeOperation='lighter';R.sprite(n,e.x+j,e.y+3,e.vh||e.h,{dir:(e.front?1:e.dir)*(e.face||1),alpha:.4*e.flash/.14});x.restore()}
     if(e.ghost&&e.solid>0&&!e.boss){x.globalAlpha=.8;x.fillStyle='#efe6b0';x.fillRect(e.x-28,e.y-e.h-16,56*clamp(e.solid/4,0,1),3);x.globalAlpha=1}}
   function drawZone(x,z){const k=clamp(z.t/z.tell,0,1);if(!z.on){if(z.pre)z.pre(x,z,k);const a=.16+.34*k*(.6+.4*Math.sin(G.t*22)),g=x.createLinearGradient(0,z.y,0,z.y+z.h);g.addColorStop(0,'rgba(255,96,60,0)');g.addColorStop(1,`rgba(255,96,60,${a})`);x.fillStyle=g;x.fillRect(z.x,z.y,z.w,z.h);x.fillStyle='rgba(255,150,110,.85)';if(z.h>z.w)x.fillRect(z.x+z.w/2*(1-k),z.y+z.h-4,z.w*k,4);else x.fillRect(z.x,z.y+z.h-4,z.w*k,4)}
@@ -388,7 +388,7 @@ const Act=(()=>{
 
 // ==== 面の進行 ====
 // 遊ぶ順番。病院は、あとから足したので内部の番号が10
-const ORDER=[1,2,3,4,5,6,10,7,8],nth=n=>'一二三四五六七八九'[ORDER.indexOf(n)];
+const ORDER=[1,2,3,4,11,5,6,10,7,8],nth=n=>'一二三四五六七八九十'[ORDER.indexOf(n)];
 async function runStage(n,cp=0,retry){
   const e=epoch,D=STAGES[n];G={...G,name:'act',s:null,act:null,lock:true,fade:0,fear:0,shake:0,cover:null,chase:null,breath:null,slit:null};Snd.quiet(.5);Snd.music(null);bar.hidden=true;mark.hidden=true;$('stage').classList.remove('mid');Act.hud(false);
   tip.textContent='読み込み中……';await R.load('common');await R.load('s'+n);if(e!==epoch)throw CANCEL;tip.textContent='';
@@ -398,10 +398,10 @@ async function runStage(n,cp=0,retry){
   Act.hud(true);await fade(1,.8);if(!cp&&!retry&&D.intro)await say(...D.intro);Snd.music(D.calm||D.mute?null:n,false);G.lock=false;
   await until(()=>A.clear);await wait(.6);await fade(0,1.2);if(D.calm)return endMemory();await clearStage(n)}
 async function clearStage(n){
-  G.lock=true;Act.hud(false);Snd.music(null);Snd.quiet(.6);const first=n===10?Save.d.hosp!=='seen':Save.d.clear<n;if(n===10)Save.d.hosp='seen';else Save.d.clear=Math.max(Save.d.clear,n);Save.put();
+  G.lock=true;Act.hud(false);Snd.music(null);Snd.quiet(.6);const first=n===10?Save.d.hosp!=='seen':n===11?!Save.d.bell:Save.d.clear<n;if(n===10)Save.d.hosp='seen';else if(n===11)Save.d.bell='seen';else Save.d.clear=Math.max(Save.d.clear,n);Save.put();
   if(n===8)return finale();
   G.act=null;G.s=null;await caption('第'+nth(n)+'夜　越えた',1.4);
   if(first){const pool=Object.keys(UPS).filter(k=>!(Save.d.up[k]>=(k==='step'||k==='heal'?1:k==='hp'?3:2)));const k=await pick(pool.sort(()=>Math.random()-.5).slice(0,3));Save.d.up[k]=(Save.d.up[k]||0)+1;Save.put()}
-  play(()=>n===4?runMemory():n===6?runHospital():runStage(n===10?7:n+1))}
+  play(()=>n===4?runMemory():n===6?runHospital():runStage(n===10?7:n===11?5:n+1))}
 async function pick(ks){const b=$('pick');b.innerHTML='<p>ひとつ、持っていく</p>';let got=null;for(const k of ks){const q=document.createElement('button');q.innerHTML=`<strong>${UPS[k][0]}</strong><span>${UPS[k][1]}</span>`;q.onclick=()=>{got=k};b.append(q)}b.hidden=false;b.querySelector('button').focus();if(G.auto)got=ks[0];
   try{await until(()=>got)}finally{b.hidden=true}Snd.pick();return got}

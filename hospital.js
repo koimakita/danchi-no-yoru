@@ -104,6 +104,6 @@ async function operate(A){const p=A.p;G.lock=true;p.vx=0;A.fear=0;A.tipLock=true
   await wait(1);await fade(1,1.2);await say('……地下だ。','並んでいるのは、ぜんぶ、遺体袋か。');A.tipLock=false;G.lock=false}
 // 入口：内容を知らせて、飛ばせるようにする
 async function runHospital(){const e=epoch;G={...G,name:'memo',s:null,act:null,lock:true,fade:0,pic:null};Act.hud(false);Snd.music(null);Snd.quiet(.3);
-  const q=await ask('第七夜「夜間病棟」','この面には、手術や遺体、体の変形など、とくにきつい表現があります。飛ばしても、物語は最後まで遊べます。日記の一枚も、受け取れます。',['入る','飛ばす']);if(e!==epoch)throw CANCEL;
+  const q=await ask('第'+nth(10)+'夜「夜間病棟」','この面には、手術や遺体、体の変形など、とくにきつい表現があります。飛ばしても、物語は最後まで遊べます。日記の一枚も、受け取れます。',['入る','飛ばす']);if(e!==epoch)throw CANCEL;
   if(q===1){Save.d.hosp=Save.d.hosp||'skip';if(!Save.d.diary.includes(10))Save.d.diary.push(10);Save.put();play(()=>runStage(7));return}
   play(()=>runStage(10))}
