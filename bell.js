@@ -58,10 +58,10 @@ STAGES[11]={name:'ベルの鳴る道',under:'#0d0a08',loops:[['wind',.1],['hum',
     L.at(6900,()=>murmur('……うしろから、ベルが、来る。',2.2));L.tip(6900,900,'うしろからベル。止まって、応える準備を');
     L.e('wrap',7250);L.b(7500,90,90);L.e('wrap',7800,FL,{dir:1});L.deco('b11c',7700,120);L.h(8050,140);L.e('hand',8300);L.p(8400,460,180);L.item('hp',8490,460);
     L.e('wrap',8800);L.e('dlv',9150);L.deco('b11d',9300,190);L.e('wrap',9500,FL,{dir:1});L.stain(9000,90);
-    L.phone(9850,FL,'お父さん。あのひとの名前、新聞には、のってなかったよ');
+    L.phone(9850,FL,'あのひと、だれにも、なまえを、よんでもらえなかったんだって');
     L.arena(BL.a,BL.b,A=>({name:'ベルの男',x:11300,y:FL+6,h:360,w:200,hp:420,pose:'bm1',stunPose:'bm6',dir:-1,base:.3,mul:.3,stunT:3.4,
       guide(){return this.down?'いまのうちに、殴る':this.asking?'ベルの間は押さない。「言え」で、すぐ応える':'突進は跳んでかわす。ベルが鳴ったら、手を止める'},
-      intro:async b=>{b.pose='bm5';Snd.bell(.6);await wait(.6);Snd.bell(.6);await say('高架の下に、花が供えてあった。','ベルの男が、刃を引きずって、戻ってきた。','「……言え」「……言え」「……言え」','何十人もの声だ。……斬られて、巻かれた人たちの。','あの夜、止まらなかった車の人。見ていただけの人。……返事をしなかった人たちだ。');
+      intro:async b=>{b.pose='bm5';Snd.bell(.6);await wait(.6);Snd.bell(.6);await say('高架の下に、花が供えてあった。','ベルの男が、刃を引きずって、戻ってきた。','「……言え」「……言え」「……言え」','巻かれた人たちが、いっせいに、口を動かしている。','あの夜、止まらなかった車の人。見ていただけの人。……返事をしなかった人たちだ。');
         A.tipLock=true;tip.textContent='ベルが二度鳴ったら手を止め、「言え」で応える。応えられたら、ひるむ';if(Save.d.easy)A.tipLock=false;else spawn(async()=>{await wait(7);tip.textContent='';A.tipLock=false})},
       async ai(b){const p=A.p,r=b.rage(),face=()=>b.dir=Act.sgn(p.x-b.x);b.mul=.3;b.pose='bm1';face();await b.wait(r?.45:.75);const q=b.n=(b.n||0)+1;
         if(q%4===1){   // 突進：端から端まで
@@ -75,4 +75,4 @@ STAGES[11]={name:'ベルの鳴る道',under:'#0d0a08',loops:[['wind',.1],['hum',
         else{   // 新聞の紙吹雪と、巻かれた人
           b.pose='bm1';for(let i=0;i<(r?7:5);i++){const d=Act.sgn(p.x-b.x);aShot({x:b.x+d*60,y:FL-260,vx:d*aRnd(260,420),vy:aRnd(-160,60),k:'orb',r:16,life:3,c:[1.2,1.1,.75]});await b.wait(.3)}
           if(A.en.filter(e=>e.type==='wrap'&&!e.dead).length<(r?2:1))A.en.push(Act.mk('wrap',p.x<10850?11450:10250,FL,{nod:true,awake:true}));await b.wait(.5)}},
-      outro:async()=>{await say('「……ここに、いる」','もう一度、そう言った。','男は、自転車から崩れ落ちた。新聞の中は、からっぽだった。','巻かれていた新聞は、どれも同じ日付だった。','小さな記事だ。……「男性、ひき逃げされ死亡。身元は不明」','あの夜、誰かが「ここにいる」と言っていれば。……それだけで、よかったのかもしれない。')}}))}};
+      outro:async()=>{await say('「……ここに、いる」','もう一度、そう言った。','男は、自転車から崩れ落ちた。新聞の中には、錆びたベルがひとつ、残っていただけだった。','巻かれていた新聞は、どれも同じ日付だった。','小さな記事だ。……「男性、ひき逃げされ死亡。身元は不明」','あの夜、誰かが「ここにいる」と言っていれば。……それだけで、よかったのかもしれない。')}}))}};

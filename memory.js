@@ -60,6 +60,6 @@ async function runMemory(){const e=epoch;G={...G,name:'memo',s:null,act:null,loc
   play(()=>runStage(9))}
 async function endMemory(){Act.hud(false);Snd.quiet(.5);Save.d.memo='seen';Save.put();G.act=null;G.s=null;G.pic='m9_end';G.fade=0;G.lock=true;Snd.lullaby(false);await fade(1,2.4);
   await say('「もう、いいよ」','ふすまが開いて、朝になっていた。','母親が、帰ってきていた。……本当は、帰れなかった朝に。','「いないなんて言って、ごめんね」','冷めたごはんを、ふたりで食べた。','あの子が本当に見つけられたのは、三日あと。……ちゃんと、生きていた。');
-  await fade(0,2);G.pic=null;await caption('母親が待っていたのは、客ではなく、帰る朝だった',2.6);play(()=>runStage(11))}
+  await fade(0,2);G.pic=null;await caption('母親が本当に待っていたのは、あの子のいる朝だった',2.6);play(()=>runStage(11))}
 async function ask(t,s,o){const b=$('pick');b.innerHTML='';const h=document.createElement('p');h.textContent=t;const d=document.createElement('p');d.className='note';d.textContent=s;b.append(h,d);let got=null;o.forEach((l,i)=>{const q=document.createElement('button');q.innerHTML='<strong></strong>';q.firstChild.textContent=l;q.onclick=()=>{got=i};b.append(q)});b.hidden=false;b.querySelector('button').focus();if(G.auto)got=0;
   try{await until(()=>got!=null)}finally{b.hidden=true}return got}

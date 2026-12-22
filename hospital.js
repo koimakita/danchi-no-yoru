@@ -12,7 +12,7 @@ Act.AI.bed=(e,dt,p,d,ad)=>{e.nk=true;e.vh=250;e.vis=.95;const S=Act.sgn;
 const HB=[5620,6280,6900];     // もぐりこめるベッド
 const HA=9600,HALL=5200;         // ボスの廊下
 STAGES[10]={name:'夜間病棟',under:'#070a09',mute:true,loops:[['hum',.05],['room',.04]],
-  intro:['劇場の裏口を抜けると、病院の廊下だった。','落ちた女優が、運ばれた病院だ。','どこかで、ナースコールが、鳴っている。'],
+  intro:['劇場の裏口を抜けると、病院の廊下だった。','駅の裏の、古い市民病院だ。夜間受付に、誰もいない。','どこかで、ナースコールが、鳴っている。'],
   diary:['『ひとりで病院に行った。先生は「お疲れですね」と言って、薬だけくれた』','『帰って、あの人にも話した。……同じことを、言われた』'],
   start(A){A.sg={x:7700,dir:-1,st:'off',t:0,al:0};A.or=A.p.x>7400;A.morgue=A.p.x>9300;A.bt=0},
   build(L){const A=L.A;A.len=HA+HALL;A.amb=.4;A.tint=[.9,1.05,.92];A.bgk=.35;A.bgAt=7200;
@@ -65,7 +65,7 @@ STAGES[10]={name:'夜間病棟',under:'#070a09',mute:true,loops:[['hum',.05],['r
   surgeon(A,dt){const p=A.p,s=A.sg,D=STAGES[10];if(A.or)return;
     if(p.x>7230){A.or=true;s.st='off';spawn(()=>operate(A));return}
     if(p.x<5120)return;p.bat=Act.maxBat();s.t+=dt;
-    if(s.st==='off'){s.st='walk';s.x=p.x+900;s.t=0;s.go=p.x+300;Snd.quiet(.4);Snd.loop('room',.03);A.tipLock=true;tip.textContent=matchMedia('(pointer:coarse)').matches?'「灯」を押しながら歩くと、足音がしない':'X を押しながら歩くと、足音がしない';murmur('……医者、か？　顔が、ない。',2.8);A.fear=.3;return}
+    if(s.st==='off'){s.st='walk';s.x=p.x+900;s.t=0;s.go=p.x+300;Snd.quiet(.4);Snd.loop('room',.03);A.tipLock=true;tip.textContent=matchMedia('(pointer:coarse)').matches?'「灯」を押しながら歩くと、足音がしない':'X を押しながら歩くと、足音がしない';murmur('……医者、か？　目が、ない。',2.8);A.fear=.3;return}
     const n=D.noisy(p),d=p.x-s.x,ad=Math.abs(d);if(n&&ad<1100){s.hear=1.1;s.go=p.x}else s.hear=(s.hear||0)-dt;
     // もぐりこむ場面：呼び出し音で、こちらへ来る
     const bed=HB.find(x=>Math.abs(x-p.x)<95&&p.on),still=Math.abs(p.vx)<20&&p.st==='free';p.under=!!bed&&still;
