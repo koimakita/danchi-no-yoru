@@ -122,10 +122,10 @@ const Act=(()=>{
   function strike(src,b,o={}){if(hit(b,pbox()))hurt(src,o)}
   const pbox=()=>{const p=A.p,h=p.st==='dodge'?80:PH;return{x:p.x-24,y:p.y-h,w:48,h}};
   function hurt(src,o={}){const p=A.p;if(G.lock||A.clear||p.hp<=0)return false;
-    if(p.st==='dodge'&&p.t<.34&&!o.sure){if(p.t<.2&&!p.perf){p.perf=true;A.slow=1.1;p.bat=Math.min(maxBat(),p.bat+35);Snd.perfect();fx('ring',p.x,p.y-80,{life:.5});text('見切り',p.x,p.y-190)}return false}
+    if(p.st==='dodge'&&p.t<.34&&!o.sure){if(p.t<.2&&!p.perf){p.perf=true;A.slow=1.1;p.bat=Math.min(maxBat(),p.bat+35);Snd.perfect();fx('ring',p.x,p.y-80,{life:.5})}return false}
     if(p.inv>0)return false;
     if(G.god){p.inv=.8;G.godHits=(G.godHits||0)+1;return true}
-    if(p.guard>0){p.guard--;p.inv=1;Snd.perfect();fx('ring',p.x,p.y-80,{life:.5});text('守られた',p.x,p.y-190);return true}
+    if(p.guard>0){p.guard--;p.inv=1;Snd.perfect();fx('ring',p.x,p.y-80,{life:.5});return true}
     p.hp-=o.d||1;p.inv=1.25;p.st='hurt';p.t=0;p.vx=(src&&src.x>p.x?-1:1)*(A.vert?90:o.push||300);p.vy=A.vert?-120:-260;A.stop=.07;G.shake=10;G.fear=1;Snd.hurt();for(let i=0;i<6;i++)fx('ink',p.x+rnd(-10,10),p.y-rnd(80,130),{vx:rnd(-200,200),vy:rnd(-280,-40),life:.9,r:rnd(2,5)});for(let i=0;i<8;i++)fx('dust',p.x,p.y-90,{vx:rnd(-200,200),vy:rnd(-240,40),life:.5});
     if(p.hp<=0)die();return true}
   function die(){const n=A.n,cp=A.cp;G.fails=(G.fails||0)+1;play(async()=>{G.lock=true;Snd.music(null);Snd.scream({vol:.45,len:1.2,pitch:420});A.p.st='down';await wait(.9);await fade(0,.7);A.quiet=true;hud(false);await caption('灯が消えた',1.3);play(()=>runStage(n,cp,true))})}
@@ -250,7 +250,7 @@ const Act=(()=>{
     if(!A.sp?.on)for(const t of A.tr)if(!t.done&&p.x>t.x){t.done=true;spawn(async()=>{await t.fn(A)})}
     const M=A.mid;if(M&&!M.on&&p.x>M.a+170&&p.x<M.b&&p.on){M.on=true;A.lock=[M.a,M.b];A.shots=[];M.keep=A.en.filter(e=>e.x>M.b);A.en=[];spawn(()=>fight(M))}
     const R_=A.arena;if(R_&&!R_.on&&!A.sp?.on&&p.x>R_.a+170&&p.on){R_.on=true;A.lock=[R_.a,R_.b];A.shots=[];A.en=[];spawn(()=>fight(R_))}
-    let t='';for(const q of A.tips)if(p.x>q.x&&p.x<q.x+q.w)t=matchMedia('(pointer:coarse)').matches&&q.m||q.s;if(Save.d.easy&&A.boss?.guide&&!A.boss.dead&&!G.lock)t=A.boss.guide();if(!A.tipLock&&tip.textContent!==t)tip.textContent=t}
+    let t='';for(const q of A.tips)if(p.x>q.x&&p.x<q.x+q.w&&tipOK(q.s,q))t=matchMedia('(pointer:coarse)').matches&&q.m||q.s;if(Save.d.easy&&A.boss?.guide&&!A.boss.dead&&!G.lock)t=A.boss.guide();if(!A.tipLock&&tip.textContent!==t)tip.textContent=t}
 
   // ---- ボス ----
   async function fight(R_){G.lock=true;A.p.vx=0;Snd.music(null);const b=A.boss=R_.boss(A);Object.assign(b,{boss:true,type:'boss',K:{},mhp:b.hp,st:'idle',t:0,cd:0,solid:0,lit:0,flash:0,alpha:0,mul:b.mul??1,x0:b.x});A.en.push(b);
@@ -263,7 +263,7 @@ const Act=(()=>{
     b.rage=()=>b.hp<b.mhp*.5;b.stun=()=>{if(!b.down)b.brk=true};
     b.onKill=()=>{spawn(()=>bossDown(b,R_))};
     while(1){try{await b.ai(b)}catch(e){if(e!==BRK)throw e;
-      b.down=true;b.brk=false;b.touch=false;A.zones=[];A.shots=A.shots.filter(s=>s.mine);b.pose=b.stunPose;const m=b.mul;b.mul=1.5;b.ghostWas=b.ghost;b.ghost=false;Snd.stagger();text('ひるんだ！',b.x,b.y-b.h-10);await b.wait(b.stunT||3.2);b.mul=b.base??1;b.ghost=b.ghostWas;b.down=false}}}
+      b.down=true;b.brk=false;b.touch=false;A.zones=[];A.shots=A.shots.filter(s=>s.mine);b.pose=b.stunPose;const m=b.mul;b.mul=1.5;b.ghostWas=b.ghost;b.ghost=false;Snd.stagger();G.shake=Math.max(G.shake,9);fx('ring',b.x,b.y-b.h*.5,{life:.6});await b.wait(b.stunT||3.2);b.mul=b.base??1;b.ghost=b.ghostWas;b.down=false}}}
   async function bossDown(b,R_){G.lock=true;if(b.guide)tip.textContent='';A.zones=[];A.shots=[];A.rings=[];A.en=A.en.filter(e=>e===b);b.t=-9;b.pose=b.stunPose;Snd.music(null);Snd.scream({vol:.4,len:2,pitch:300});$('boss').hidden=true;A.fear=0;A.p.vx=0;A.wind=0;
     await tween(2.2,k=>{b.alpha=1-k;G.shake=8*(1-k);if(Math.random()<.5)fx('ink',b.x+rnd(-90,90),b.y-rnd(0,b.h),{vx:rnd(-80,80),vy:rnd(-260,-60),life:1})});b.t=9;await wait(.6);if(b.outro)await b.outro(b);
     if(R_.mid){(G.mids||(G.mids=[])).push(A.n);A.en=R_.keep;A.boss=A.lock=A.mid=null;A.tipLock=false;Snd.music(A.n);G.lock=false;return}
@@ -271,6 +271,8 @@ const Act=(()=>{
 
   // ---- 画面の数字 ----
   let hs='';
+  // 操作の説明：'once'＝はじめて見るときだけ（ふだん）、'all'＝いつも、'off'＝出さない
+  function tipOK(k,q){const m=Save.d.tipMode||'once';if(m==='off')return false;if(m==='all')return true;if(q&&q.ok)return true;const d=Save.d.tseen||(Save.d.tseen={});if(d[k])return false;d[k]=1;Save.put();if(q)q.ok=true;return true}
   function hud(on){$('hud').hidden=!on||A?.D.calm;$('pausebtn').hidden=!on;document.body.classList.toggle('act',!!on);if(!on)$('boss').hidden=true;hs=''}
   function hudTick(){const p=A.p,s=p.hp+'/'+maxHp()+p.guard;if(s!==hs){hs=s;$('hp').innerHTML=Array.from({length:maxHp()},(_,i)=>`<i class="${i<p.hp?'':'off'}"></i>`).join('')+(p.guard?'<b></b>':'')}
     $('bat').style.width=p.bat/maxBat()*100+'%';$('bat').style.background=p.empty?'#a8483a':'#d8cf8a';if(A.boss)$('bosshp').style.width=clamp(A.boss.hp/A.boss.mhp,0,1)*100+'%'}
@@ -383,10 +385,15 @@ const Act=(()=>{
     else if(i.k==='bat'){x.fillStyle='#c9a13c';x.fillRect(-9,-15,18,30);x.shadowBlur=0;x.fillStyle='#2c2b2a';x.fillRect(-9,-3,18,18);x.fillStyle='#d9d4c0';x.fillRect(-4,-19,8,5)}
     else{x.rotate(-.12);x.fillStyle='#e6dcb8';x.fillRect(-16,-21,32,42);x.shadowBlur=0;x.strokeStyle='#5b5348';x.lineWidth=1.5;for(let k=-12;k<=12;k+=6){x.beginPath();x.moveTo(k,-16);x.lineTo(k,14-(k+12)%9);x.stroke()}}
     x.restore()}
-  return {KIND,AI,walk,stain,build,update,draw,hud,fx,text,shot,zone,shock,ring,hurt,strike,dmg,mk,box,hit,camera,pbox,rnd,sgn,kill,maxHp,maxBat,get A(){return A},set A(v){A=v}}
+  return {KIND,AI,walk,stain,tipOK,build,update,draw,hud,fx,text,shot,zone,shock,ring,hurt,strike,dmg,mk,box,hit,camera,pbox,rnd,sgn,kill,maxHp,maxBat,get A(){return A},set A(v){A=v}}
 })();
 
 // ==== 面の進行 ====
+// 大久保第三団地の案内図：各夜のはじめに「現在地」を見せる（x,y は図の中の割合）
+const MAP={2:[.34,.585,'3号棟　404号室'],3:[.34,.63,'3号棟の地下　受水槽'],4:[.79,.47,'駅前通り'],11:[.40,.30,'高架下の自転車置き場'],5:[.10,.56,'団地の隣　古い家々の屋根'],6:[.90,.42,'駅前の劇場'],10:[.55,.13,'駅裏の市民病院'],7:[.51,.52,'給水塔'],8:[.34,.585,'3号棟　403号室']};
+async function showMap(n){const m=$('map'),[x,y,t]=MAP[n],seen=ORDER.slice(1,ORDER.indexOf(n)).filter(k=>MAP[k]&&MAP[k][2]!==t);
+  m.innerHTML='<img src="map.webp" alt="大久保第三団地の案内図"><p class="ttl">大久保第三団地　案内図</p>'+seen.map(k=>`<i class="dot" style="left:${MAP[k][0]*100}%;top:${MAP[k][1]*100}%"></i>`).join('')+`<i class="dot now" style="left:${x*100}%;top:${y*100}%"></i><span class="lab" style="left:${x*100}%;top:${y*100}%">現在地　${t}</span>`;
+  m.hidden=false;await wait(.05);m.classList.add('on');tapped=false;const e=G.t+3.4;await until(()=>G.t>e||tapped);tapped=false;m.classList.remove('on');await wait(.6);m.hidden=true}
 // 遊ぶ順番。病院は、あとから足したので内部の番号が10
 const ORDER=[1,2,3,4,11,5,6,10,7,8],nth=n=>'一二三四五六七八九十'[ORDER.indexOf(n)];
 async function runStage(n,cp=0,retry){
@@ -394,6 +401,7 @@ async function runStage(n,cp=0,retry){
   tip.textContent='読み込み中……';await R.load('common');await R.load('s'+n);if(e!==epoch)throw CANCEL;tip.textContent='';
   const A=Act.build(n);G.act=A;A.tone={c:R.img.bg?R.avg(R.img.bg):'#222',a:.2};if(cp){const f=A.phones[cp-1];A.cp=cp;A.p.x=f.x;A.p.y=f.y;A.phones.slice(0,cp).forEach(q=>q.used=true);A.tr=A.tr.filter(t=>t.x>f.x);A.en=A.en.filter(q=>A.vert?q.y<f.y-40:q.x>f.x+250);A.safe=[f.x,f.y]}
   A.told=retry||n>2;D.start?.(A);Act.camera(0,true);for(const [k,v] of D.loops||[])Snd.loop(k,v);
+  if(!cp&&!retry&&MAP[n])await showMap(n);
   if(!cp&&!retry&&!D.calm)await caption('第'+nth(n)+'夜　'+D.name,1.8);
   Act.hud(true);await fade(1,.8);if(!cp&&!retry&&D.intro)await say(...D.intro);Snd.music(D.calm||D.mute?null:n,false);G.lock=false;
   await until(()=>A.clear);await wait(.6);await fade(0,1.2);if(D.calm)return endMemory();await clearStage(n)}
@@ -402,6 +410,7 @@ async function clearStage(n){
   if(n===8)return finale();
   G.act=null;G.s=null;await caption('第'+nth(n)+'夜　越えた',1.4);
   if(first){const pool=Object.keys(UPS).filter(k=>!(Save.d.up[k]>=(k==='step'||k==='heal'?1:k==='hp'?3:2)));const k=await pick(pool.sort(()=>Math.random()-.5).slice(0,3));Save.d.up[k]=(Save.d.up[k]||0)+1;Save.put()}
-  play(()=>n===4?runMemory():n===6?runHospital():runStage(n===10?7:n===11?5:n+1))}
+  const nx=()=>n===4?runMemory():n===6?runHospital():runStage(n===10?7:n===11?5:n+1),mk={2:1,5:3,7:4}[n];
+  if(first&&mk&&typeof morning!=='undefined')play(()=>morning(mk,nx));else play(nx)}
 async function pick(ks){const b=$('pick');b.innerHTML='<p>ひとつ、持っていく</p>';let got=null;for(const k of ks){const q=document.createElement('button');q.innerHTML=`<strong>${UPS[k][0]}</strong><span>${UPS[k][1]}</span>`;q.onclick=()=>{got=k};b.append(q)}b.hidden=false;b.querySelector('button').focus();if(G.auto)got=ks[0];
   try{await until(()=>got)}finally{b.hidden=true}Snd.pick();return got}

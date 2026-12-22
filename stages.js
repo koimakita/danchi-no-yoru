@@ -20,10 +20,12 @@ const STAGES={
     L.h(1330,110);L.tip(1250,300,'割れた皿は跳びこえる');
     L.e('walker',2050);L.e('hand',2300);L.tip(1800,420,'C：身をかわす（ぎりぎりなら、時間がゆっくりになる）','「避」身をかわす（ぎりぎりなら、時間がゆっくりになる）');
     L.deco('pe',2500,330);L.p(2560,470,200);L.p(2790,350,180);L.item('diary',2880,350);L.e('hand',2850);
-    L.phone(3330,FL,'お父さん？　おばあちゃんが、とまりに来てくれたよ。……でもね、古い電話が鳴ったの。おばあちゃんには、ないしょね');
+    L.phone(3330,FL,'お父さん？　おばあちゃんが、とまりに来てくれたよ。……でもね、うちの電話が鳴ったの。せんを、ぬいてあるのに。おばあちゃんには、ないしょね');
     L.b(3560);L.b(3650,90,160);L.e('walker',3950);L.e('mask',4150,390);L.h(4240,120);L.e('hand',4400);
     L.p(4480,480,200,{mv:[0,0,1]});L.e('walker',5000);L.e('walker',5230,FL,{dir:1});L.b(5450,90,90);L.p(5600,460,200);L.item('hp',5700,460);L.h(5600,200);L.e('mask',5950,380);L.e('hand',6050);
     L.deco('pe',1900,330);L.deco('pe',5150,330);L.deco('pb',3000,120);
+    // 暮らしの痕跡：三輪車、枯れた鉢植え、サンダルと傘立て、回覧板、404号室の郵便受け（内側にチラシがたまっている）
+    L.deco('lv4',880,85);L.deco('lv3',2200,85);L.deco('lv5',3460,140);L.deco('lv6',4020,70,FL-150);L.deco('lv1',6560,125);
     L.phone(6420,FL,'となりのおうち、むかし、けんかしてたよね。わたし、聞こえてたよ');
     // 奥の部屋：天井の女、倒れてくる箪笥、抜ける畳
     L.at(6700,()=>murmur('畳が赤い。……まだ乾いていない。',2.8));L.stain(6850,120);L.stain(7060,70);L.deco('bl1',6930,120);L.tip(6700,700,'天井から垂れた髪の下は通らない。離れて照らすと、女が落ちてくる');L.e('ceil',7300,400);
@@ -148,7 +150,7 @@ const STAGES={
           const d=b.dir;A.bw=b.x;const x0=b.x;await b.go(1.1,k=>{const o=A.bw;A.bw=x0+d*1500*k;if((o-p.x)*(A.bw-p.x)<=0&&!A.cover.some(c=>Math.abs(c.x-p.x)<62))Act.hurt(b,{sure:true})});A.bw=null;A.fear=0;await b.wait(r?1.3:1.9);b.lite=0}
         else if(Math.abs(p.x-b.x)<430){b.pose='b1';slamAt(b.x+b.dir*230,300,{tell:.7});await b.wait(.55);b.pose='b4';await b.wait(.15);aShock(b.x+b.dir*260,b.dir,470);b.open=true;b.mul=.8;await b.wait(r?.9:1.3)}
         else{b.pose='b2';for(let i=0;i<(r?9:6);i++){const x=p.x+aRnd(-210,210);aShot({x,y:-30,vx:0,vy:120,g:430,k:'drop',r:15,land:()=>{if(r)aShock(x,Math.random()<.5?1:-1,260)}});await b.wait(r?.24:.34)}b.pose='b3';b.open=true;b.mul=.9;await b.wait(1.4)}},
-      outro:()=>say('泣き声がやんだ。','「あの夜、ここで倒れたの。……みんな、酔っぱらいだと思って、よけて通った」','「あの子に、まだ言ってないの。……『もう、いいよ』って」','……わかった。俺が言いに行く。')}))}},
+      outro:()=>say('泣き声がやんだ。','「あの夜、ここで倒れたの。……みんな、酔っぱらいだと思って、よけて通った」','「あの子に、まだ言ってないの。……『もう、いいよ』って」','あの通りは、俺の帰り道だ。……傘の女を、俺も毎晩よけて通っていた。','……わかった。俺が言いに行く。')}))}},
 
 5:{name:'瓦の海',under:'#120a0a',loops:[['wind',.2]],
   intro:['気がつくと、屋根の上にいた。','見おぼえがある。……あの男が叫んでいた屋根だ。','どこまでも瓦が続いている。'],
@@ -167,7 +169,7 @@ const STAGES={
     L.g(9350,9900);L.phone(9460,FL,'やねの目は、みんな、見てるだけなの。……ずっと、見てるだけ');L.e('eye',9780);L.item('bat',9620,FL);
     L.p(9980,500,150,{crumble:true});L.p(10200,420,150,{crumble:true});L.p(10200,240,140);L.item('hp',10260,240);L.g(10420,11060,560);L.e('walker',10720,560);L.e('eye',10950,560);L.e('mask',10500,300);
     L.deco('pd',7300,200,560);L.deco('pe',8700,260,520);L.deco('pd',9600,200);L.deco('pe',10600,260,560);
-    L.g(11060,12700);L.phone(11160,FL,'みんな、下から見てるだけなの。……スマホで、とってるひともいたよ');L.item('hp',5870,560);
+    L.g(11060,12700);L.phone(11160,FL,'みんな、下から見てるだけなの。……カメラで、しゃしん、とってるひともいたよ');L.item('hp',5870,560);
     L.deco('pd',300,200);L.deco('pe',850,260);L.deco('pd',1800,200,560);L.deco('pe',3250,260,520);L.deco('pd',4560,200);L.deco('pe',6400,260,560);
     L.arena(11300,12700,A=>({name:'鬼瓦',x:12250,y:FL,h:340,w:230,hp:400,pose:'b1',stunPose:'b5',dir:1,front:true,base:.25,mul:.25,lite:0,crack:0,
       onReflect(){if(this.open)this.stun();else if(++this.crack>=2){this.crack=0;this.stun()}},
@@ -223,7 +225,7 @@ const STAGES={
           try{await b.go(r?1.2:1.5,k=>{sp.x+=(p.x-sp.x)*.08;sp.x0=sp.x;sp.h=k*.5});const x=clamp(sp.x,11280,12620);slamAt(x,170,{tell:.5,snd:null,draw(){}});await b.wait(.26);b.alpha=1;await b.fall(b,x,b.go);b.solid=2.4;await b.wait(r?1:1.5);await b.rise(b,b.wait)}finally{A.spotl=[];b.y=FL;b.alpha=1;b.rot=0;b.nosh=false}}
         else{b.pose='b2';const sp={x0:p.x,x:p.x,boss:true,h:0};A.spotl=[sp];try{await b.go(r?1.5:1.9,k=>{sp.x+=(p.x-sp.x)*.07;sp.x0=sp.x;sp.h=k*.5});for(let i=0;i<3;i++){aShot({x:sp.x+(i-1)*95,y:-30-i*30,vx:0,vy:100,g:900,k:'lamp',r:22})}await b.wait(.8)}finally{A.spotl=[]}
           if(r&&A.en.filter(e=>e.type==='doll'&&!e.dead).length<1)A.en.push(Act.mk('doll',p.x<11950?12600:11300,FL,{nod:true,awake:true}));await b.wait(.4)}},
-      outro:()=>say('「……いたかったのに」','「みんな、わらって手をたたいたの」','……痛かったな。　もう演じなくていい。','拍手がやんだ。幕が、ひとりでに下りた。')};return bs})}},
+      outro:()=>say('「……いたかったのに」','「みんな、わらって手をたたいたの」','子どものころ、この劇場の話を聞いたことがある。……俺も、作り話だと思って笑った。','……痛かったな。　もう演じなくていい。','拍手がやんだ。幕が、ひとりでに下りた。')};return bs})}},
 
 7:{name:'給水塔',under:'#06080d',loops:[['wind',.16],['drone',.08]],
   intro:['外に出ると、団地の給水塔の下だった。','塔の上に拡声器が見える。声は、あそこから団地じゅうに流れている。','……下から、何か来る。登れ。'],
@@ -254,7 +256,7 @@ const STAGES={
         else if(q%4===3){const lo=Math.random()<.5;for(let i=0;i<(r?3:2);i++){const low=(i%2===0)===lo;aZone({x:0,y:low?top-85:top-330,w:1280,h:low?85:170,tell:1.05,life:.35,snd:Snd.horn});b.pose='b1';await b.wait(1.05);b.pose='b2';await b.wait(.55)}b.open=true;b.mul=1;await b.wait(.8)}
         else{b.pose='b3';b.open=true;b.lite=0;b.mul=1;Snd.scream({vol:.4,len:2,pitch:380});for(let i=0;i<(r?14:9);i++){const a=i*2.4;aShot({x:b.x,y:b.y-230,vx:Math.cos(a)*260,vy:Math.sin(a)*200+60,k:'orb',r:18,life:5});await b.wait(.16)}
           if(A.en.filter(e=>e.type==='mask'&&!e.dead).length<1)A.en.push(Act.mk('mask',p.x<640?1100:180,top-230,{nod:true,awake:true}));await b.wait(1.3)}},
-      outro:()=>say('放送が途切れた。','四年前、毎晩流れていた。いつのまにか、誰も聞かなくなった。','最後に一度だけ、知っている声がした。','『……あなた。あの子を、おねがい』')})};A.arena=r}},
+      outro:()=>say('放送が途切れた。','四年前、毎晩流れていた。いつのまにか、誰も聞かなくなった。','……いちばん先に聞かなくなったのは、俺だった。','最後に一度だけ、知っている声がした。','『……あなた。あの子を、おねがい』')})};A.arena=r}},
   },
 
 8:{name:'さかさの四〇三号室',under:'#0a0710',loops:[['drone',.1],['hum',.03]],

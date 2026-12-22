@@ -49,7 +49,7 @@ STAGES[11]={name:'ベルの鳴る道',under:'#0d0a08',loops:[['wind',.1],['hum',
     L.at(4250,()=>(async()=>{G.lock=true;A.p.vx=0;const r=A.show={x:A.cam+VW+250,dir:-1,pose:'bm2'};Snd.bell(.5);await until(()=>{r.x-=700*G.dt;return r.x<A.p.x+300});r.pose='bm5';Snd.slam();
       A.cut={img:'cut11',t:G.t};G.fear=1;Snd.bell(.7);await wait(1.2);A.cut=null;
       await say('顔のない男が、自転車ごとこちらをのぞきこんだ。','声に返事をしたら、連れていかれる。……そう思っていた。','……でも、こいつは呼んでいるんじゃない。待っているんだ。');
-      A.tipLock=true;tip.textContent=matchMedia('(pointer:coarse)').matches?'ベルが鳴るあいだは押さない。「言え」と言われたら、すぐ「殴」で応える':'ベルが鳴るあいだは押さない。「言え」と言われたら、すぐ Z で応える';
+      A.tipLock=true;tip.textContent=!Act.tipOK('bell1')?'':matchMedia('(pointer:coarse)').matches?'ベルが鳴るあいだは押さない。「言え」と言われたら、すぐ「殴」で応える':'ベルが鳴るあいだは押さない。「言え」と言われたら、すぐ Z で応える';
       for(let n=0;n<4;n++){if(await bellAsk(A,r,wait,{free:true}))break;await wait(.8)}
       tip.textContent='';A.tipLock=false;await say('男はしばらく、じっとこちらを見ていた。','それから、ベルを一度だけ鳴らして、走っていった。');r.pose='bm2';r.dir=1;await until(()=>{r.x+=800*G.dt;return r.x>A.cam+VW+250});A.show=null;G.lock=false})());
     L.e('wrap',4700);L.e('walker',4950);L.p(5050,470,180);L.p(5280,350,180);L.item('diary',5360,350);L.h(5600,160);L.e('wrap',5900);L.e('dlv',6200);L.deco('b11c',6050,120);
@@ -62,7 +62,7 @@ STAGES[11]={name:'ベルの鳴る道',under:'#0d0a08',loops:[['wind',.1],['hum',
     L.arena(BL.a,BL.b,A=>({name:'ベルの男',x:11300,y:FL+6,h:360,w:200,hp:420,pose:'bm1',stunPose:'bm6',dir:-1,base:.3,mul:.3,stunT:3.4,
       guide(){return this.down?'いまのうちに、殴る':this.asking?'ベルの間は押さない。「言え」で、すぐ応える':'突進は跳んでかわす。ベルが鳴ったら、手を止める'},
       intro:async b=>{b.pose='bm5';Snd.bell(.6);await wait(.6);Snd.bell(.6);await say('高架の下に、花が供えてあった。','ベルの男が、刃を引きずって戻ってきた。','「……言え」「……言え」「……言え」','新聞に巻かれた人たちが、紙の下で、いっせいに口を動かしている。','あの夜、止まらなかった車の人。見ていただけの人。……返事をしなかった人たちだ。');
-        A.tipLock=true;tip.textContent='ベルが二度鳴ったら手を止め、「言え」で応える。応えられたら、ひるむ';if(Save.d.easy)A.tipLock=false;else spawn(async()=>{await wait(7);tip.textContent='';A.tipLock=false})},
+        A.tipLock=true;tip.textContent=Act.tipOK('bell2')?'ベルが二度鳴ったら手を止め、「言え」で応える。応えられたら、ひるむ':'';if(Save.d.easy)A.tipLock=false;else spawn(async()=>{await wait(7);tip.textContent='';A.tipLock=false})},
       async ai(b){const p=A.p,r=b.rage(),face=()=>b.dir=Act.sgn(p.x-b.x);b.mul=.3;b.pose='bm1';face();await b.wait(r?.45:.75);const q=b.n=(b.n||0)+1;
         if(q%4===1){   // 突進：端から端まで
           b.pose='bm2';Snd.bell(.4);await b.wait(.35);const x0=b.x,x1=b.dir>0?BL.b-140:BL.a+140;let hit=false;
@@ -75,4 +75,4 @@ STAGES[11]={name:'ベルの鳴る道',under:'#0d0a08',loops:[['wind',.1],['hum',
         else{   // 新聞の紙吹雪と、巻かれた人
           b.pose='bm1';for(let i=0;i<(r?7:5);i++){const d=Act.sgn(p.x-b.x);aShot({x:b.x+d*60,y:FL-260,vx:d*aRnd(260,420),vy:aRnd(-160,60),k:'orb',r:16,life:3,c:[1.2,1.1,.75]});await b.wait(.3)}
           if(A.en.filter(e=>e.type==='wrap'&&!e.dead).length<(r?2:1))A.en.push(Act.mk('wrap',p.x<10850?11450:10250,FL,{nod:true,awake:true}));await b.wait(.5)}},
-      outro:async()=>{await say('「……ここに、いる」','もう一度、そう言った。','男は自転車から崩れ落ちた。新聞の中には、錆びたベルがひとつ残っていただけだった。','巻かれていた新聞は、どれも同じ日付だった。','小さな記事だ。……「男性、ひき逃げされ死亡。身元は不明」','あの夜、誰かが「ここにいる」と言っていれば。……それだけで、よかったのかもしれない。')}}))}};
+      outro:async()=>{await say('「……ここに、いる」','もう一度、そう言った。','男は自転車から崩れ落ちた。新聞の中には、錆びたベルがひとつ残っていただけだった。','巻かれていた新聞は、どれも同じ日付だった。','小さな記事だ。……「男性、ひき逃げされ死亡。身元は不明」','あの夜、俺も高架の下を車で通った。……何かが倒れていた気がした。止まらなかった。','あの夜、誰かが「ここにいる」と言っていれば。……それだけで、よかったのかもしれない。')}}))}};

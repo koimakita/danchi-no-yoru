@@ -56,10 +56,10 @@ STAGES[9]={name:'押し入れ',under:'#0a0705',calm:true,loops:[['room',.03]],
 // 入口：内容を知らせて、飛ばせるようにする
 async function runMemory(){const e=epoch;G={...G,name:'memo',s:null,act:null,lock:true,fade:0,pic:null};Act.hud(false);Snd.music(null);
   const q=await ask('幕間「押し入れ」','この先では、子どものつらい記憶を、たとえ話のかたちで扱います。飛ばしても、物語は最後まで遊べます。',['見る','飛ばす']);if(e!==epoch)throw CANCEL;
-  if(q===1){Save.d.memo=Save.d.memo||'skip';Save.put();play(()=>runStage(11));return}
+  if(q===1){Save.d.memo=Save.d.memo||'skip';Save.put();play(()=>morning(2,()=>runStage(11)));return}
   play(()=>runStage(9))}
 async function endMemory(){Act.hud(false);Snd.quiet(.5);Save.d.memo='seen';Save.put();G.act=null;G.s=null;G.pic='m9_end';G.fade=0;G.lock=true;Snd.lullaby(false);await fade(1,2.4);
   await say('「もう、いいよ」','ふすまが開いて、朝になっていた。','母親が帰ってきていた。……本当は、二度と帰ってこなかった朝なのに。','「いないなんて言って、ごめんね」','冷めたごはんを、ふたりで食べた。','あの子が本当に見つけられたのは、三日あと。……ちゃんと、生きていた。');
-  await fade(0,2);G.pic=null;await caption('母親が本当に待っていたのは、あの子のいる朝だった',2.6);play(()=>runStage(11))}
+  await fade(0,2);G.pic=null;await caption('母親が本当に待っていたのは、あの子のいる朝だった',2.6);play(()=>morning(2,()=>runStage(11)))}
 async function ask(t,s,o){const b=$('pick');b.innerHTML='';const h=document.createElement('p');h.textContent=t;const d=document.createElement('p');d.className='note';d.textContent=s;b.append(h,d);let got=null;o.forEach((l,i)=>{const q=document.createElement('button');q.innerHTML='<strong></strong>';q.firstChild.textContent=l;q.onclick=()=>{got=i};b.append(q)});b.hidden=false;b.querySelector('button').focus();if(G.auto)got=0;
   try{await until(()=>got!=null)}finally{b.hidden=true}return got}

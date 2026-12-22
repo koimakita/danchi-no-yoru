@@ -18,7 +18,7 @@ const until=f=>new Promise((ok,ng)=>waiters.push({f,ok,ng}));
 const wait=s=>{const e=G.t+s;return until(()=>G.t>=e)};
 const tween=(s,f)=>{const a=G.t;return until(()=>{const k=clamp((G.t-a)/s,0,1);f(k*k*(3-2*k));return k>=1})};
 function spawn(fn){fn().catch(e=>{if(e!==CANCEL){console.error(e);throw e}})}
-function play(fn){unlook();epoch++;const w=waiters;waiters=[];w.forEach(x=>x.ng(CANCEL));sub.textContent='';tip.textContent='';bar.hidden=true;spawn(fn)}
+function play(fn){unlook();{const m=$('map');if(m){m.hidden=true;m.classList.remove('on')}}epoch++;const w=waiters;waiters=[];w.forEach(x=>x.ng(CANCEL));sub.textContent='';tip.textContent='';bar.hidden=true;spawn(fn)}
 async function say(...lines){const was=G.lock;G.lock=true;
   for(const s of lines){sub.innerHTML='';const tx=document.createTextNode('');sub.append(tx);const a=G.t;tapped=false;
     await until(()=>{const n=Math.floor((G.t-a)*26);tx.data=s.slice(0,n);if(tapped&&n>3){tapped=false;return true}return n>=s.length});
@@ -65,7 +65,7 @@ async function living(){
   await say('ただいま。……惣菜、台所に置いとくぞ。','おかえり、お父さん。');
   G.p.pose=null;G.lock=false;tip.textContent='← → で歩く　　スペースで調べる';
   let food=false,pic=false,bowl=false;
-  const a=spot(L1.kitchen,'惣菜を出す',async()=>{drop(a);food=true;Snd.step();await say('半額のコロッケとポテトサラダ。……今日も会社で口をきいたのは、売り上げの話だけだった。')});
+  const a=spot(L1.kitchen,'惣菜を出す',async()=>{drop(a);food=true;Snd.step();await say('商店街のコロッケとポテトサラダ。……今日も会社で口をきいたのは、売り上げの話だけだった。')});
   const b=spot(L1.girl-150,'絵を見る',async()=>{pic=true;drop(b);await say('何を描いてるんだ？','うちの家族。');await look('family','俺と、お前と……。','……この首の長い人は？','お母さん。');unlook()},{y:585,r:90,mx:L1.girl-60});
   const c=spot(L1.table-70,'食卓を見る',async()=>{bowl=true;drop(c);await say('茶碗が三つ並んでいる。','妻がいなくなって、四年。うちは、もう二人なのに。')},{y:560});
   // 左の小ネタ：玄関ののぞき穴。のぞくたびに、外の様子が変わる
@@ -290,6 +290,7 @@ function draw(){
     if(G.name==='bedroom'){const [a,b,w,h]=L3.glass,[m,mw]=L3.mullion;x.save();x.beginPath();x.rect(a,b,w,h);x.clip();gh();x.restore();x.drawImage(bg,m,b,mw,h,m,b,mw,h)}  // 窓の外に立つ
     else gh()}
   if(G.girl){const g=G.girl,w=g.walk;shadow(g.x,60);R.sprite(w?(Math.floor(G.t*4)%2?'girl_w1':'girl_w2'):G.name==='corridor'?'gn_back':g.pose,g.x,s.floor,g.h*(w||g.pose!=='girl_draw'?1:1)*(1+Math.sin(G.t*1.8)*.004),{dir:g.dir})}
+  if(G.gm){const g=G.gm;shadow(g.x,62);R.sprite(g.pose,g.x,s.floor,g.h,{dir:g.dir})}
   if(G.cover){shadow(G.cover.x,130);R.sprite('cover',G.cover.x,s.floor,G.cover.h,{alpha:G.cover.a})}
   const p=G.p,nt=G.name==='bedroom'||G.name==='corridor',wear=n=>!nt?n:n.startsWith('girl_')?n.replace('girl_','gn_'):n.startsWith('walk')?'n_'+n:n.replace('father_','n_');
   if(p.show){const mv=p.v>1,f=Math.floor(p.ph);let n,h=s.h,br=1+Math.sin(G.t*1.9)*.005,dir=p.dir;
