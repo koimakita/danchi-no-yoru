@@ -64,14 +64,38 @@ button:hover:enabled,button:focus-visible{background:#33301f;outline:1px solid #
 #veil,#paper{z-index:1}#sub{z-index:2}#ui{z-index:3}
 body #ui{padding-left:max(12px,22%)}   /* 題字の帯の右側に、ボタンや文字をそろえる（小さい画面の指定より強く） */
 #menu button{white-space:nowrap}@media (max-height:480px),(max-width:480px){#menu{flex-wrap:wrap;justify-content:center}}
+/* ---- 題名画面：枠のない文字だけの縦並び。選んでいる項目に赤い細線 ---- */
+body #ui{align-items:flex-start;justify-content:center;padding:0 0 0 44%;gap:0;background:radial-gradient(circle at 24% 50%,#1a0f0c 0,#000 23cqw)}
+body #ui h1{left:9%;height:78%}
+body #ui::after{content:"";position:absolute;left:40%;top:22%;bottom:22%;width:1px;background:linear-gradient(#0000,#6b1d16aa,#0000)}
+#msg:empty{display:none}#msg{color:#b04a3a!important;font-size:12px!important}
+body #menu{flex-direction:column;flex-wrap:nowrap;gap:.2cqw;align-items:flex-start}
+body #menu button,body #sel button,body #pause button,body #opts button{background:none;border:0;outline:0;min-width:0;padding:.55em 0 .55em 2.4em;position:relative;text-align:left;color:#8d8873;letter-spacing:.32em;font-size:max(13px,1.75cqw);transition:color .25s,padding .25s;white-space:nowrap}
+body #menu button::before,body #sel button::before,body #pause button::before,body #opts button::before{content:"";position:absolute;left:0;top:50%;width:0;height:1px;background:#a3261b;transition:width .25s}
+body #menu button:hover:enabled,body #menu button:focus-visible,body #sel button:hover:enabled,body #sel button:focus-visible,body #pause button:hover:enabled,body #pause button:focus-visible,body #opts button:hover:enabled,body #opts button:focus-visible{background:none;outline:0;color:#efe8d2;padding-left:2.9em}
+body #menu button:hover:enabled::before,body #menu button:focus-visible::before,body #sel button:hover:enabled::before,body #sel button:focus-visible::before,body #pause button:hover:enabled::before,body #pause button:focus-visible::before,body #opts button:hover:enabled::before,body #opts button:focus-visible::before{width:1.9em}
+body #menu .main{background:none;color:#e4dcc2}
+body #menu small{margin-left:1.2em;font-size:.72em;letter-spacing:.2em;color:#a3261b}
+body #log{position:absolute;right:3%;bottom:4%;font-size:max(10px,1.05cqw)!important;letter-spacing:.2em;color:#5d5a4c!important;line-height:1.6!important}
+body #sel{grid-template-columns:repeat(3,max-content);gap:0 3cqw;width:auto;max-width:54cqw}
+body #sel button{padding-top:.4em;padding-bottom:.4em;font-size:max(11px,1.45cqw);letter-spacing:.18em}
+body #sel button small{display:block;font-size:.68em;letter-spacing:.25em;color:#6e6a58}
+body #sel button:disabled{opacity:.25}
+body #sel .back{grid-column:1/-1;margin-top:1.2cqw}
+body #pause{background:radial-gradient(circle at center,#120a08f2,#000f 27cqw)}body #opts{background:radial-gradient(circle at center,#120a08,#000 27cqw)}body #pause,body #opts{;align-items:center;gap:.2cqw}
+body #pause button,body #opts button{text-align:center;padding-right:2.4em}
+body #pause button:hover:enabled,body #pause button:focus-visible,body #opts button:hover:enabled,body #opts button:focus-visible{padding-left:2.4em}
+body #pause .ttl,body #opts .ttl{letter-spacing:.8em;color:#a3261b;font-size:max(12px,1.3cqw);margin-bottom:1.4cqw}
+body #opts button small{display:block;letter-spacing:.1em;font-size:.7em;color:#6e6a58;white-space:normal}
+body #opts .keys{color:#5d5a4c;margin-top:1.6cqw}
+@media (max-height:480px),(max-width:480px){body #menu button,body #pause button,body #opts button{font-size:12px;padding-top:.4em;padding-bottom:.4em}body #sel button{font-size:10px}}
 </style></head><body>
 <div id="stage"><canvas id="c"></canvas><div id="veil"></div><canvas id="paper" aria-label="娘の描いた絵"></canvas><div id="map" hidden></div>
 <div id="cap"></div><div id="mark" hidden></div><div id="tip"></div><div id="bar" hidden><i></i></div><div id="sub"></div>
 <div id="hud" hidden><div id="hp"></div><div id="batw"><div id="bat"></div></div></div><div id="boss" hidden><span id="bname"></span><div><i id="bosshp"></i></div></div><button id="pausebtn" hidden aria-label="一時停止">Ⅱ</button>
 <div id="pick" hidden></div><div id="pause" hidden><p class="ttl">一時停止</p><button id="resume">つづける</button><button id="retry">電話のところから、やり直す</button><button id="optbtn">設定</button><button id="quit">タイトルにもどる</button></div><div id="opts" hidden></div>
 <div id="ui"><h1><img src="title.webp" alt="亡哭（ぼうこく）"></h1>
-<p id="msg">怖い表現、血や残酷な表現、大きな音、光のちらつきがあります。</p>
-<p id="credit">絵・題字：AI生成（OpenAI）　声：AI生成（ElevenLabs）</p>
+<p id="msg"></p>
 <div id="menu"></div><div id="sel" hidden></div><p id="log"></p></div></div>
 <div id="pad"><div><button id="bL" aria-label="左へ">◀</button><button id="bR" aria-label="右へ">▶</button></div><button id="bA">調べる</button><div id="acts"><button id="bX">灯</button><button id="bC">避</button><button id="bZ">殴</button><button id="bJ">跳</button></div></div>
 <script src="voices.js"></script><script src="audio.js"></script><script src="render.js"></script><script src="game.js"></script><script src="act.js"></script><script src="kyu.js"></script><script src="foes.js"></script><script src="left.js"></script><script src="stages.js"></script><script src="set.js"></script><script src="memory.js"></script><script src="hospital.js"></script><script src="bell.js"></script><script src="morning.js"></script><script src="opening.js"></script><script src="main.js"></script>

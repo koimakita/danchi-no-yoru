@@ -21,17 +21,17 @@ const ALL_OPEN=true;   // 制作中は、どの面からでも遊べる。完成
 function title(msg){Act.hud(false);$('menu').hidden=false;$('pause').hidden=true;$('opts').hidden=true;$('pausebtn').hidden=true;ui.hidden=false;const c=Save.d.clear,b=$('menu');b.innerHTML='';if(msg)$('msg').textContent=msg;
   const add=(t,fn,cl='')=>{const q=document.createElement('button');q.innerHTML=t;q.className=cl;q.onclick=fn;b.append(q);return q};
   const mm=c===4&&!Save.d.memo,bb=c===4&&Save.d.memo&&!Save.d.bell,hh=c===6&&!Save.d.hosp,nx=bb?11:hh?10:c+1;   // 幕間の手前で止めていたら、そこから
-  if(mm)add('つづきから　幕間',()=>start(runMemory),'main');
-  else if(c>0&&c<8)add('つづきから　第'+nth(nx)+'夜',()=>start(stageFn(nx)),'main');
+  if(mm)add('つづきから<small>幕間</small>',()=>start(runMemory),'main');
+  else if(c>0&&c<8)add('つづきから<small>第'+nth(nx)+'夜</small>',()=>start(stageFn(nx)),'main');
   add(c>0?'はじめから':'はじめる',()=>start(story(living,true)),c>0&&c<8?'':'main');
   add('オープニングを見る',()=>start(async()=>{await Opening.play();quitToTitle()}));
   if(c<1&&!ALL_OPEN)add('戦いから始める　第二夜',()=>start(stageFn(2)));
-  if(c>0||ALL_OPEN)add('夜をえらぶ',()=>{b.hidden=true;$('sel').hidden=false;$('sel').querySelector('button:not(:disabled)')?.focus()});
+  if(c>0||ALL_OPEN)add('ステージを選ぶ',()=>{b.hidden=true;$('sel').hidden=false;$('sel').querySelector('button:not(:disabled)')?.focus()});
   add('設定',()=>opts(()=>title()));
-  const g=$('sel');g.innerHTML='';g.hidden=true;   // 面えらびは「夜をえらぶ」の先
+  const g=$('sel');g.innerHTML='';g.hidden=true;   // 面えらびは「ステージを選ぶ」の先
   if(c>0||ALL_OPEN)for(const n of ORDER){const q=document.createElement('button'),ok=ALL_OPEN||(n===10?c>=6:n===7?c>=7||c===6&&Save.d.hosp:n===11?c>=5||c===4&&Save.d.memo:n===5?c>=5||c===4&&Save.d.bell:n<=c+1);q.disabled=!ok;q.innerHTML=ok?`<small>第${nth(n)}夜${Save.d.diary.includes(n)?'　◆':''}</small>${n===10?'夜間病棟':n===11?'ベルの鳴る道':NAMES[n-1]}`:'<small>　</small>――';q.onclick=()=>start(stageFn(n));g.append(q);if(n===4&&(c>=4||ALL_OPEN)){const m=document.createElement('button');m.innerHTML='<small>幕間</small>押し入れ';m.onclick=()=>start(runMemory);g.append(m)}}
   {const q=document.createElement('button');q.textContent='もどる';q.className='back';q.onclick=()=>{g.hidden=true;b.hidden=false;b.firstChild.focus()};g.append(q)}
-  $('log').textContent=c>0?`妻の日記　${Save.d.diary.length}／9枚（◆は見つけた面）${Save.d.left.length?`　　寄り道　${Save.d.left.length}／8`:''}`:''}
+  $('log').textContent=c>0?`妻の日記　${Save.d.diary.length}／9${Save.d.left.length?`　　寄り道　${Save.d.left.length}／8`:''}`:''}
 // ---- 一時停止 ----
 // 序章・朝の場面・戦いの夜の、どこでも止められる（オープニングと題名の画面では出ない）
 function pause(on){if(!G.run||!ui.hidden||(on&&!$('pick').hidden))return;G.pause=on;$('pause').hidden=!on;if(!on)$('opts').hidden=true;$('retry').hidden=!G.act;Snd.duck(on);if(on)$('resume').focus()}
