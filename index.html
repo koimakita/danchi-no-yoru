@@ -70,25 +70,25 @@ body #ui h1{left:9%;height:78%}
 body #ui::after{content:"";position:absolute;left:40%;top:22%;bottom:22%;width:1px;background:linear-gradient(#0000,#6b1d16aa,#0000)}
 #msg:empty{display:none}#msg{color:#b04a3a!important;font-size:12px!important}
 body #menu{flex-direction:column;flex-wrap:nowrap;gap:.2cqw;align-items:flex-start}
-body #menu button,body #sel button,body #pause button,body #opts button{background:none;border:0;outline:0;min-width:0;padding:.55em 0 .55em 2.4em;position:relative;text-align:left;color:#8d8873;letter-spacing:.32em;font-size:max(13px,1.75cqw);transition:color .25s,padding .25s;white-space:nowrap}
+body #menu button,body #sel button,body #pause button,body #opts button{background:none;border:0;outline:0;min-width:0;padding:.55em 0 .55em 2.4em;position:relative;text-align:left;color:#8d8873;letter-spacing:.32em;font-size:max(12px,1.35cqw);transition:color .25s,padding .25s;white-space:nowrap}
 body #menu button::before,body #sel button::before,body #pause button::before,body #opts button::before{content:"";position:absolute;left:0;top:50%;width:0;height:1px;background:#a3261b;transition:width .25s}
 body #menu button:hover:enabled,body #menu button:focus-visible,body #sel button:hover:enabled,body #sel button:focus-visible,body #pause button:hover:enabled,body #pause button:focus-visible,body #opts button:hover:enabled,body #opts button:focus-visible{background:none;outline:0;color:#efe8d2;padding-left:2.9em}
 body #menu button:hover:enabled::before,body #menu button:focus-visible::before,body #sel button:hover:enabled::before,body #sel button:focus-visible::before,body #pause button:hover:enabled::before,body #pause button:focus-visible::before,body #opts button:hover:enabled::before,body #opts button:focus-visible::before{width:1.9em}
 body #menu .main{background:none;color:#e4dcc2}
 body #menu small{margin-left:1.2em;font-size:.72em;letter-spacing:.2em;color:#a3261b}
-body #log{position:absolute;right:3%;bottom:4%;font-size:max(10px,1.05cqw)!important;letter-spacing:.2em;color:#5d5a4c!important;line-height:1.6!important}
+body #log{position:absolute;right:3%;bottom:4%;font-size:max(9px,.9cqw)!important;letter-spacing:.2em;color:#5d5a4c!important;line-height:1.6!important}
 body #sel{grid-template-columns:repeat(3,max-content);gap:0 3cqw;width:auto;max-width:54cqw}
-body #sel button{padding-top:.4em;padding-bottom:.4em;font-size:max(11px,1.45cqw);letter-spacing:.18em}
+body #sel button{padding-top:.4em;padding-bottom:.4em;font-size:max(10px,1.15cqw);letter-spacing:.18em}
 body #sel button small{display:block;font-size:.68em;letter-spacing:.25em;color:#6e6a58}
 body #sel button:disabled{opacity:.25}
 body #sel .back{grid-column:1/-1;margin-top:1.2cqw}
 body #pause{background:radial-gradient(circle at center,#120a08f2,#000f 27cqw)}body #opts{background:radial-gradient(circle at center,#120a08,#000 27cqw)}body #pause,body #opts{;align-items:center;gap:.2cqw}
 body #pause button,body #opts button{text-align:center;padding-right:2.4em}
 body #pause button:hover:enabled,body #pause button:focus-visible,body #opts button:hover:enabled,body #opts button:focus-visible{padding-left:2.4em}
-body #pause .ttl,body #opts .ttl{letter-spacing:.8em;color:#a3261b;font-size:max(12px,1.3cqw);margin-bottom:1.4cqw}
+body #pause .ttl,body #opts .ttl{letter-spacing:.8em;color:#a3261b;font-size:max(11px,1.1cqw);margin-bottom:1.4cqw}
 body #opts button small{display:block;letter-spacing:.1em;font-size:.7em;color:#6e6a58;white-space:normal}
-body #opts .keys{color:#5d5a4c;margin-top:1.6cqw}
-@media (max-height:480px),(max-width:480px){body #menu button,body #pause button,body #opts button{font-size:12px;padding-top:.4em;padding-bottom:.4em}body #sel button{font-size:10px}}
+body #opts .keys{color:#5d5a4c;margin-top:1.6cqw;font-size:max(10px,1cqw)}
+@media (max-height:480px),(max-width:480px){body #menu button,body #pause button,body #opts button{font-size:11px;padding-top:.4em;padding-bottom:.4em}body #sel button{font-size:9px}}
 </style></head><body>
 <div id="stage"><canvas id="c"></canvas><div id="veil"></div><canvas id="paper" aria-label="娘の描いた絵"></canvas><div id="map" hidden></div>
 <div id="cap"></div><div id="mark" hidden></div><div id="tip"></div><div id="bar" hidden><i></i></div><div id="sub"></div>
