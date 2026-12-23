@@ -89,6 +89,73 @@ const LEFT={
     const mv=Math.abs(q.vx)>30;n=q.st==='atk'?(q.pt<.1?'da1':'da2'):q.st==='light'?'da6':q.st==='dodge'?'dm5':!q.on?(q.vy<80?'dm3':'dm4'):mv?'dr'+(Math.floor(q.ph)%6+1):'dm1';dir=q.dir;
     if(L.st===2){mx=L.x+(L.mx-L.x)*.92;n=L.t>.8?'dm2':'dm1';dir=L.t>.8?-L.dir:L.dir}if(L.st===3){mx=L.mx;n='dr'+(Math.floor(A.t*5)%6+1);dir=-1;y=FL-26}
     R.sprite(n,mx,y,190,{dir,alpha:.62});x.restore()},
-  light:(A,L)=>[{x:L.x,y:FL-220,r:400,i:.7,c:[.85,.9,1.2]}]}
+  light:(A,L)=>[{x:L.x,y:FL-220,r:400,i:.7,c:[.85,.9,1.2]}]},
+11:{w:1500,   // 落ちている新聞：立ち止まって読むと、日付がきょうになり、記事が自分のことになる
+  init(A){return {x:-900,rd:0,ph:0}},
+  tick(A,L,dt){const p=A.p,ad=Math.abs(p.x-L.x),st=still(L,p,dt);
+    if(L.fly){const f=L.fly;f.t+=dt;f.vy+=(Math.sin(f.t*5)*260-60)*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.r+=dt*4;return}
+    if(ad<300)once(L,'a',()=>murmur('足もとに、新聞が落ちている。',2.4));
+    if(!(ad<130&&st>.5)){if(L.rd>0){L.rd=0;L.ph=0;newsOff()}return}
+    if(L.rd===0){newsOn(0);murmur('……古い新聞だ。',2.4)}
+    L.rd+=dt;
+    if(L.rd>3.2&&L.ph===0){L.ph=1;newsOn(1);Snd.click();G.shake=3;murmur('……日付が、きょうになっている。',2.6)}
+    if(L.rd>6.4&&L.ph===1){L.ph=2;murmur('……灰茶色の背広に、赤いネクタイ。',2.8)}
+    if(L.rd>9.6){newsOff();found(11);L.fly={x:L.x,y:FL-6,vx:-330,vy:-300,r:0,t:0};Snd.loop('wind',.32,.3);Snd.op.paper();G.fear=.5;
+      spawn(async()=>{await wait(1.6);Snd.loop('wind',0,1.6);murmur('……俺は、ここにいる。',2.4);await wait(2.8);murmur('……ここに、いるよな。',2.6)})}},
+  back(A,L,x){const f=L.fly,X=f?f.x:L.x,Y=f?f.y:FL+3;if(f&&f.t>4)return;x.save();x.translate(X,Y);x.rotate(f?Math.sin(f.r)*.8:-.06);x.scale(1,f?Math.max(.25,Math.abs(Math.cos(f.r*.7))):.32);
+    x.fillStyle='#bdb59c';x.fillRect(-70,-48,140,96);x.fillStyle='#a69f87';x.fillRect(-2,-48,3,96);x.fillStyle='rgba(60,55,45,.55)';
+    for(let i=0;i<9;i++)x.fillRect(52-i*14,-40,6,i===1?60:76);x.fillRect(-66,-40,30,30);x.restore()},
+  light:(A,L)=>[{x:L.x+40,y:FL-300,r:380,i:.62*(Math.random()<.04?.3:1),c:[1.05,.95,.75]}]},
+10:{w:1500,   // 診察室のカーテン：影が診察をしている。照らすと止まって、こちらを向く
+  init(A){return {x:-900,st:0,t:0,turn:0,near:0,lamp:1,cl:0,ph:0}},
+  tick(A,L,dt){const p=A.p,ad=Math.abs(p.x-L.x),lit=p.st==='light'&&p.dir===aSgn(L.x-p.x)&&ad<600;L.t+=dt;
+    if(L.st!==1&&L.st!==3)L.ph+=dt;
+    if(ad<520)once(L,'a',()=>murmur('「……はい、息を吸って。……吐いて」',2.8));
+    if(L.st===0&&lit){L.st=1;L.t=0;Snd.click()}
+    else if(L.st===1){if(L.t>.5)L.turn=Math.min(1,L.turn+dt*1.6);if(L.turn>=1)once(L,'b',()=>{Snd.heart();murmur('……こっちを、見ている。',2.4)});
+      if(!lit&&L.t>.8){L.st=2;L.t=0;spawn(async()=>{await wait(.7);murmur('「……お疲れですね」',2.6)})}}
+    else if(L.st===2){L.turn=Math.max(0,L.turn-dt*1.4);if(lit&&L.t>1.4){L.st=3;L.t=0;L.turn=1;L.cl=1;Snd.slap();G.shake=5;G.fear=.6;found(10);murmur('……近い。',2)}}
+    else if(L.st===3&&!lit&&L.t>.6){L.st=4;L.t=0;Snd.click();L.lamp=0;spawn(async()=>{await wait(1.2);murmur('……診察は、終わったらしい。',2.6)})}},
+  back(A,L,x){const X=L.x,top=FL-380,W=390,H=350,l=X-W/2,b=L.lamp?1:.3;
+    x.fillStyle='#2b2a26';x.fillRect(l-16,top-9,W+32,6);
+    x.save();x.beginPath();x.moveTo(l,top);x.lineTo(l+W,top);for(let k=0;k<=24;k++)x.lineTo(l+W-k*W/24,top+H+Math.sin(k*1.9)*5);x.closePath();x.clip();
+    const g=x.createRadialGradient(X,top+H*.5,20,X,top+H*.5,W*.72);g.addColorStop(0,`rgb(${214*b|0},${210*b|0},${178*b|0})`);g.addColorStop(1,`rgb(${118*b|0},${120*b|0},${96*b|0})`);x.fillStyle=g;x.fillRect(l,top,W,H+10);
+    for(let k=0;k<W;k+=3){const v=Math.sin(k*.11)+Math.sin(k*.047)*.6;x.fillStyle=v>0?`rgba(255,250,225,${v*.05})`:`rgba(20,25,15,${-v*.1})`;x.fillRect(l+k,top,3,H+10)}
+    x.fillStyle='rgba(90,70,40,.12)';x.beginPath();x.ellipse(l+W*.72,top+H*.82,40,22,0,0,7);x.ellipse(l+W*.2,top+H*.3,18,30,0,0,7);x.fill();
+    if(L.lamp){const s=1+L.cl*.3,ph=L.ph,tn=L.turn,br=Math.sin(ph*1.6)*2.5,ar=L.st===1||L.st===3?0:Math.sin(ph*1.6)*9;
+      const sc=L.sc||(L.sc=Object.assign(document.createElement('canvas'),{width:440,height:420})),q=sc.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,440,420);q.translate(220,404);
+      q.fillStyle=q.strokeStyle='#10130e';q.lineCap=q.lineJoin='round';
+      const ln=(w,...a)=>{q.lineWidth=w;q.beginPath();q.moveTo(a[0],a[1]);for(let k=2;k<a.length;k+=2)q.lineTo(a[k],a[k+1]);q.stroke()};
+      const head=(hx,hy,r,face,tilt)=>{q.save();q.translate(hx,hy);q.rotate(tilt*tn);q.beginPath();q.ellipse(0,0,r*(.9+tn*.12),r*1.12,0,0,7);q.fill();
+        if(tn<.9){q.beginPath();q.moveTo(face*r*.7,-r*.2);q.lineTo(face*r*(1.2-tn*.4),r*.12);q.lineTo(face*r*.7,r*.4);q.fill()}
+        if(tn>.6){q.globalCompositeOperation='destination-out';q.globalAlpha=Math.min(1,(tn-.6)*2);q.fillRect(-r*.42,-r*.05,r*.22,r*.1);q.fillRect(r*.2,-r*.05,r*.22,r*.1);q.globalAlpha=1;q.globalCompositeOperation='source-over'}q.restore()};
+      // 患者：丸椅子に、背を丸めて座っている
+      ln(7,-112,-2,-108,-70);ln(7,-52,-2,-56,-70);ln(12,-118,-72,-46,-72);
+      ln(26,-84,-84,-34,-86,-38,-6);ln(22,-90,-82,-40,-82,-46,-6);
+      ln(50,-86,-92,-74+br*.3,-182-br);ln(15,-70,-176-br,-52,-128,-38,-98);
+      ln(16,-72,-190-br,-64,-204-br);head(-60,-222-br,21,1,-.5);
+      // 医者：白衣で、患者のほうへ身をかがめている
+      ln(22,80,-128,72,-4);ln(22,92,-128,98,-4);
+      q.beginPath();q.moveTo(52,-150);q.lineTo(40,-58);q.lineTo(122,-58);q.lineTo(104,-150);q.fill();
+      ln(56,80,-140,70,-246);ln(17,66,-250,60,-266);head(56,-288,23,-1,.75);
+      ln(15,58,-236,22,-198+ar*.4,-40,-168+ar);ln(14,96,-236,104,-170,100,-120);
+      q.lineWidth=2.5;q.beginPath();q.moveTo(54,-262);q.quadraticCurveTo(30,-200,-36,-166+ar);q.stroke();
+      x.globalAlpha=L.cl?.86:.72;x.filter=`blur(${L.cl?1.6:3.5}px)`;x.drawImage(sc,X-220*s,FL-26-404*s,440*s,420*s);x.filter='none';x.globalAlpha=1}
+    x.restore()},
+  light:(A,L)=>L.lamp?[{x:L.x,y:FL-200,r:420,i:.85,c:[1,1.05,.9]}]:[]}
 };
 let TVR=[.12,.07,.65,.46],MIR=[.1,.045,.78,.79];   // テレビの画面・鏡の面が、絵の中のどこか（割合）
+
+// 新聞の紙面（縦書き）を #paper に描いて出す。ph 0：古い記事、1：きょうの日付の記事
+const NEWS=[{d:'昭和四十六年三月二日　火曜日',h:'駅前に高架完成',s:'踏切なくなる',b:'一日、駅前の高架が完成し、開通式が行われた。長く渋滞の続いた踏切がなくなり、近所の人たちは「これで安心して渡れる」と喜んでいる。'},
+  {d:'昭和五十年十月十四日　火曜日',h:'高架下で男性倒れる',s:'身元わからず',b:'十三日夜、駅前の高架の下で、三十代くらいの男性が倒れているのが見つかった。灰茶色の背広に赤いネクタイをしめ、茶色の革のかばんを抱えていた。呼びかけに答えず、警察で身元を調べている。'}];
+function newsOn(ph){const c=$('paper'),W=c.width=760,H=c.height=540,d=c.getContext('2d'),N=NEWS[ph];c.classList.remove('peep');
+  d.fillStyle='#d6ccb0';d.fillRect(0,0,W,H);for(let i=0;i<900;i++){d.fillStyle=`rgba(${Math.random()<.5?'90,70,40':'255,250,235'},${Math.random()*.08})`;d.fillRect(Math.random()*W,Math.random()*H,2+Math.random()*7,1+Math.random()*3)}
+  const g=d.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.62);g.addColorStop(0,'#0000');g.addColorStop(1,'rgba(90,60,25,.45)');d.fillStyle=g;d.fillRect(0,0,W,H);
+  const vt=(t,x,y,z,col,lim=1e4)=>{d.font=`${z}px "Hiragino Mincho ProN","Yu Mincho",serif`;d.fillStyle=col;d.textAlign='center';d.textBaseline='top';let cx=x,cy=y;for(const ch of t){if(cy>lim){cy=y;cx-=z*1.5}const pu='、。'.includes(ch);d.fillText(ch,cx+(pu?z*.6:0),cy-(pu?z*.55:0));cy+=z*1.08}return cx};
+  d.fillStyle='#2a241a';d.fillRect(712,20,2,500);vt(N.d,736,30,15,'#3b3426');
+  vt(N.h,668,40,50,'#14110c');vt(N.s,600,70,32,'#1d1912');
+  d.fillRect(560,20,1,500);const ex=vt(N.b,536,40,19,'#2b2519',500);
+  d.fillRect(ex-26,20,1,500);d.fillStyle="rgba(50,44,32,.2)";for(let x=ex-50;x>24;x-=22)for(let y=40;y<500;y+=15)if((x*13+y*3)%23>1)d.fillRect(x-6,y,12,12);
+  c.classList.add('on');$('veil').classList.add('on')}
+const newsOff=()=>{$('paper').classList.remove('on');$('veil').classList.remove('on')};
