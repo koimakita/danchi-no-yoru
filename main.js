@@ -13,12 +13,12 @@ addEventListener('resize',fit);addEventListener('orientationchange',()=>{fit();s
 let last=0,raf=0;
 function frame(now){if(!G.run)return;const dt=Math.min(.05,(now-last)/1000);last=now;
   if(!G.pause){for(let i=0;i<(G.speed||1);i++)update(dt);draw()}raf=requestAnimationFrame(frame)}
-function start(fn){const o=G||{};cancelAnimationFrame(raf);G={t:o.t||0,run:true,speed:o.speed,auto:o.auto,god:o.god,fails:0};ui.hidden=true;tapped=false;Snd.init();last=performance.now();play(fn);raf=requestAnimationFrame(frame)}
+function start(fn){const o=G||{};cancelAnimationFrame(raf);G={t:o.t||0,run:true,speed:o.speed,auto:o.auto,god:o.god,fails:0};ui.hidden=true;$('pausebtn').hidden=false;tapped=false;Snd.init();last=performance.now();play(fn);raf=requestAnimationFrame(frame)}
 const story=(fn,op)=>async()=>{const e=epoch;tip.textContent='読み込み中……';const ld=Promise.all([R.load('story'),R.load('left1')]);if(op){tip.textContent='';await Opening.play()}await ld;if(e!==epoch)throw CANCEL;tip.textContent='';play(fn)};   // op：はじめから遊ぶときは、オープニングを見せる
 const stageFn=n=>n===1?story(living):n===9?runMemory:n===10?runHospital:n===11?()=>runStage(11):()=>runStage(n);
 // ---- 題名の画面 ----
 const ALL_OPEN=true;   // 制作中は、どの面からでも遊べる。完成したら false にして、順番に進まないと開かないようにする
-function title(msg){Act.hud(false);$('pause').hidden=true;ui.hidden=false;const c=Save.d.clear,b=$('menu');b.innerHTML='';if(msg)$('msg').textContent=msg;
+function title(msg){Act.hud(false);$('menu').hidden=false;$('pause').hidden=true;$('opts').hidden=true;$('pausebtn').hidden=true;ui.hidden=false;const c=Save.d.clear,b=$('menu');b.innerHTML='';if(msg)$('msg').textContent=msg;
   const add=(t,fn,cl='')=>{const q=document.createElement('button');q.innerHTML=t;q.className=cl;q.onclick=fn;b.append(q);return q};
   const mm=c===4&&!Save.d.memo,bb=c===4&&Save.d.memo&&!Save.d.bell,hh=c===6&&!Save.d.hosp,nx=bb?11:hh?10:c+1;   // 幕間の手前で止めていたら、そこから
   if(mm)add('つづきから　幕間',()=>start(runMemory),'main');
@@ -26,19 +26,29 @@ function title(msg){Act.hud(false);$('pause').hidden=true;ui.hidden=false;const 
   add(c>0?'はじめから':'はじめる',()=>start(story(living,true)),c>0&&c<8?'':'main');
   add('オープニングを見る',()=>start(async()=>{await Opening.play();quitToTitle()}));
   if(c<1&&!ALL_OPEN)add('戦いから始める　第二夜',()=>start(stageFn(2)));
-  add('むずかしさ：'+(Save.d.easy?'やさしい':'ふつう'),()=>{Save.d.easy=!Save.d.easy;Save.put();title()});
-  {const M={once:'はじめだけ',all:'いつも',off:'出さない'},nx={once:'all',all:'off',off:'once'};add('操作の説明：'+M[Save.d.tipMode||'once'],()=>{Save.d.tipMode=nx[Save.d.tipMode||'once'];Save.put();title()})}
-  add('文字：'+(Save.d.kyu?'旧字体':'今の字'),()=>{KYU.set(!Save.d.kyu);title()});
-  const g=$('sel');g.innerHTML='';g.hidden=c<1&&!ALL_OPEN;if(c>0||ALL_OPEN)for(const n of ORDER){const q=document.createElement('button'),ok=ALL_OPEN||(n===10?c>=6:n===7?c>=7||c===6&&Save.d.hosp:n===11?c>=5||c===4&&Save.d.memo:n===5?c>=5||c===4&&Save.d.bell:n<=c+1);q.disabled=!ok;q.innerHTML=ok?`<small>第${nth(n)}夜${Save.d.diary.includes(n)?'　◆':''}</small>${n===10?'夜間病棟':n===11?'ベルの鳴る道':NAMES[n-1]}`:'<small>　</small>――';q.onclick=()=>start(stageFn(n));g.append(q);if(n===4&&(c>=4||ALL_OPEN)){const m=document.createElement('button');m.innerHTML='<small>幕間</small>押し入れ';m.onclick=()=>start(runMemory);g.append(m)}}
+  if(c>0||ALL_OPEN)add('夜をえらぶ',()=>{b.hidden=true;$('sel').hidden=false;$('sel').querySelector('button:not(:disabled)')?.focus()});
+  add('設定',()=>opts(()=>title()));
+  const g=$('sel');g.innerHTML='';g.hidden=true;   // 面えらびは「夜をえらぶ」の先
+  if(c>0||ALL_OPEN)for(const n of ORDER){const q=document.createElement('button'),ok=ALL_OPEN||(n===10?c>=6:n===7?c>=7||c===6&&Save.d.hosp:n===11?c>=5||c===4&&Save.d.memo:n===5?c>=5||c===4&&Save.d.bell:n<=c+1);q.disabled=!ok;q.innerHTML=ok?`<small>第${nth(n)}夜${Save.d.diary.includes(n)?'　◆':''}</small>${n===10?'夜間病棟':n===11?'ベルの鳴る道':NAMES[n-1]}`:'<small>　</small>――';q.onclick=()=>start(stageFn(n));g.append(q);if(n===4&&(c>=4||ALL_OPEN)){const m=document.createElement('button');m.innerHTML='<small>幕間</small>押し入れ';m.onclick=()=>start(runMemory);g.append(m)}}
+  {const q=document.createElement('button');q.textContent='もどる';q.className='back';q.onclick=()=>{g.hidden=true;b.hidden=false;b.firstChild.focus()};g.append(q)}
   $('log').textContent=c>0?`妻の日記　${Save.d.diary.length}／9枚（◆は見つけた面）${Save.d.left.length?`　　寄り道　${Save.d.left.length}／8`:''}`:''}
 // ---- 一時停止 ----
-function pause(on){if(!G.act||!ui.hidden)return;G.pause=on;$('pause').hidden=!on;Snd.duck(on);if(on)$('resume').focus()}
-$('pausebtn').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);
-const kyuL=()=>$('kyubtn').textContent='文字：'+(Save.d.kyu?'旧字体':'今の字');kyuL();$('kyubtn').onclick=()=>{KYU.set(!Save.d.kyu);kyuL()};
+// 序章・朝の場面・戦いの夜の、どこでも止められる（オープニングと題名の画面では出ない）
+function pause(on){if(!G.run||!ui.hidden||(on&&!$('pick').hidden))return;G.pause=on;$('pause').hidden=!on;if(!on)$('opts').hidden=true;$('retry').hidden=!G.act;Snd.duck(on);if(on)$('resume').focus()}
+$('pausebtn').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);$('optbtn').onclick=()=>opts(()=>$('optbtn').focus());
+// ---- 設定 ----
+function opts(back){const b=$('opts');b.innerHTML='<p class="ttl">設定</p>';
+  const row=(name,val,note,fn)=>{const q=document.createElement('button');q.innerHTML=`${name}：${val}<small>${note}</small>`;q.onclick=()=>{fn();opts(back);b.querySelectorAll('button')[[...b.children].indexOf(q)-1]?.focus()};b.append(q)};
+  row('むずかしさ',Save.d.easy?'やさしい':'ふつう',Save.d.easy?'体力が多く、ボスが弱くなり、倒し方の手がかりが出る':'',()=>{Save.d.easy=!Save.d.easy;Save.put()});
+  const M={once:'はじめだけ',all:'いつも',off:'出さない'},nx={once:'all',all:'off',off:'once'};
+  row('操作の説明',M[Save.d.tipMode||'once'],'',()=>{Save.d.tipMode=nx[Save.d.tipMode||'once'];Save.put()});
+  row('文字',Save.d.kyu?'旧字体':'今の字','',()=>KYU.set(!Save.d.kyu));
+  const k=document.createElement('p');k.className='keys';k.innerHTML='操作　移動 ← →　跳ぶ・調べる スペース　殴る Z　照らす X　かわす C<br>スマホは横向きがおすすめです。ゲームパッドも使えます。';
+  const c=document.createElement('button');c.textContent='もどる';c.id='optback';c.onclick=()=>{b.hidden=true;back()};b.append(c,k);b.hidden=false;b.querySelector('button').focus()}
 $('retry').onclick=()=>{const A=G.act;pause(false);play(()=>runStage(A.n,A.cp,true))};
 const quitToTitle=()=>{play(async()=>{});G.run=false;G.act=null;Snd.quiet(.1);Snd.music(null);title()};
-$('quit').onclick=()=>{pause(false);quitToTitle()};
-addEventListener('keydown',e=>{if((e.key==='Escape'||e.key==='p')&&G.act)pause(!G.pause)});
+$('quit').onclick=()=>{pause(false);quitToTitle()};   // タイトルにもどる
+addEventListener('keydown',e=>{if(e.key!=='Escape'&&e.key!=='p')return;if(!$('opts').hidden){$('optback').click();return}pause(!G.pause)});
 addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 G={t:0};
 if(!R.ok)$('msg').textContent='このブラウザではWebGLが使えないため、表示できません。';

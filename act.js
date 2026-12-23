@@ -273,7 +273,7 @@ const Act=(()=>{
   let hs='';
   // 操作の説明：'once'＝はじめて見るときだけ（ふだん）、'all'＝いつも、'off'＝出さない
   function tipOK(k,q){const m=Save.d.tipMode||'once';if(m==='off')return false;if(m==='all')return true;if(q&&q.ok)return true;const d=Save.d.tseen||(Save.d.tseen={});if(d[k])return false;d[k]=1;Save.put();if(q)q.ok=true;return true}
-  function hud(on){$('hud').hidden=!on||A?.D.calm;$('pausebtn').hidden=!on;document.body.classList.toggle('act',!!on);if(!on)$('boss').hidden=true;hs=''}
+  function hud(on){$('hud').hidden=!on||A?.D.calm;document.body.classList.toggle('act',!!on);if(!on)$('boss').hidden=true;hs=''}
   function hudTick(){const p=A.p,s=p.hp+'/'+maxHp()+p.guard;if(s!==hs){hs=s;$('hp').innerHTML=Array.from({length:maxHp()},(_,i)=>`<i class="${i<p.hp?'':'off'}"></i>`).join('')+(p.guard?'<b></b>':'')}
     $('bat').style.width=p.bat/maxBat()*100+'%';$('bat').style.background=p.empty?'#a8483a':'#d8cf8a';if(A.boss)$('bosshp').style.width=clamp(A.boss.hp/A.boss.mhp,0,1)*100+'%'}
 

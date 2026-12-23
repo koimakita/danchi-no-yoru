@@ -1,7 +1,7 @@
 // ==== 入力 ====
 const keys={l:false,r:false,a:false};let tapped=false;
 const KM={ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',' ':'a',e:'a',E:'a',Enter:'a'};
-addEventListener('keydown',e=>{const k=KM[e.key];if(!k||!ui.hidden||!$('pick').hidden||!$('pause').hidden)return;e.preventDefault();if(k==='a'&&!e.repeat)tapped=true;keys[k]=true});
+addEventListener('keydown',e=>{const k=KM[e.key];if(!k||!ui.hidden||!$('pick').hidden||!$('pause').hidden||!$('opts').hidden)return;e.preventDefault();if(k==='a'&&!e.repeat)tapped=true;keys[k]=true});
 addEventListener('keyup',e=>{const k=KM[e.key];if(k)keys[k]=false});
 addEventListener('blur',()=>{keys.l=keys.r=keys.a=false});
 const $=i=>document.getElementById(i),ui=$('ui'),sub=$('sub'),cap=$('cap'),mark=$('mark'),tip=$('tip'),bar=$('bar');
