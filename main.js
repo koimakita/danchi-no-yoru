@@ -13,8 +13,8 @@ addEventListener('resize',fit);addEventListener('orientationchange',()=>{fit();s
 let last=0,raf=0;
 function frame(now){if(!G.run)return;const dt=Math.min(.05,(now-last)/1000);last=now;
   if(!G.pause){for(let i=0;i<(G.speed||1);i++)update(dt);draw()}raf=requestAnimationFrame(frame)}
-// 題名画面の曲：ブラウザは一度触るまで音を出せないので、最初に触ったときに鳴らしはじめる（今は、幕間と最終夜の曲をつないだ仮の曲）
-addEventListener('pointerdown',()=>{if(!ui.hidden&&!Snd.ready()){Snd.init();Snd.music('title')}},{capture:true});addEventListener('keydown',()=>{if(!ui.hidden&&!Snd.ready()){Snd.init();Snd.music('title')}},{capture:true});
+// 題名画面の曲：ブラウザは一度触るまで音を出せないので、触ったときに鳴らしはじめる（止まっていたら、触るたびに起こし直す）（今は、幕間と最終夜の曲をつないだ仮の曲）
+{const go=()=>{if(ui.hidden)return;Snd.init();if(Snd.bgmState()<0)Snd.music('title')};for(const e of ['pointerdown','pointerup','touchend','click','keydown'])addEventListener(e,go,{capture:true})}   // スマホは指を離したとき（pointerup・touchend）でないと音を出せない
 function start(fn){Snd.music(null);const o=G||{};cancelAnimationFrame(raf);G={t:o.t||0,run:true,speed:o.speed,auto:o.auto,god:o.god,fails:0};ui.hidden=true;$('pausebtn').hidden=false;tapped=false;Snd.init();last=performance.now();play(fn);raf=requestAnimationFrame(frame)}
 const story=(fn,op)=>async()=>{const e=epoch;tip.textContent='読み込み中……';const ld=Promise.all([R.load('story'),R.load('left1')]);if(op){tip.textContent='';await Opening.play()}await ld;if(e!==epoch)throw CANCEL;tip.textContent='';play(fn)};   // op：はじめから遊ぶときは、オープニングを見せる
 const stageFn=n=>n===1?story(living):n===9?runMemory:n===10?runHospital:n===11?()=>runStage(11):()=>runStage(n);
