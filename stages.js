@@ -79,7 +79,7 @@ const STAGES={
     L.arena(11650,13050,A=>({name:'水底の女',x:12350,y:FL+10,h:330,w:130,hp:360,pose:'b1',stunPose:'b5',dir:-1,ghost:true,lite:0,under:false,
       hb(){return this.under?{x:0,y:-9e3,w:1,h:1}:Act.box(this)},
       onLight(dt){if(this.under&&!this.down){this.lite+=dt;if(this.lite>(Save.d.easy?.5:.7)){this.lite=0;this.under=false;this.stun()}}},   // 引きずり出したら、殴れるように浮かせる
-      stunT:Save.d.easy?4.5:3.2,
+      stunT:DIF(4.5,3.2,2.5,2),
       guide(){const p=A.p,m=matchMedia('(pointer:coarse)').matches,k=(a,b)=>m?`「${a}」`:b;   // やさしい：いま何をすればいいか
         if(this.down)return `いまのうちに、近づいて${k('殴','Z')}で殴る`;
         if(A.elec.length)return p.y<=565?'足場の上で、電気がやむのを待つ':`電気が来る。${k('跳','スペース')}で足場の上へ`;
@@ -234,7 +234,7 @@ const STAGES={
   tick(A,dt){const p=A.p;if(A.boss||A.lock){A.dark+=Math.max(0,1200-A.dark)*dt;A.fear=0;return}
     if(A.left){A.dark=p.y+640;A.fear=0;return}
     if(p.on&&p.y<=A.roof+20&&!A.arena){A.startBoss();return}
-    A.dark-=(G.god?30:Save.d.easy?30:38)*dt;A.dark=Math.min(A.dark,p.y+640);A.fear=clamp(.55-(A.dark-p.y)/700,0,.6);if(p.y>A.dark-10){if(G.god){p.y=A.dark-200;p.vy=-900;G.godFalls=(G.godFalls||0)+1;return}
+    A.dark-=(G.god?30:DIF(30,38,45,52))*dt;A.dark=Math.min(A.dark,p.y+640);A.fear=clamp(.55-(A.dark-p.y)/700,0,.6);if(p.y>A.dark-10){if(G.god){p.y=A.dark-200;p.vy=-900;G.godFalls=(G.godFalls||0)+1;return}
       Act.hurt({x:p.x},{sure:true});A.dark=p.y+420;const s=A.solids.filter(s=>s.one&&!s.off&&!s.mv&&!s.crumble&&s.y<p.y-20).sort((a,b)=>b.y-a.y)[0];if(s&&p.hp>0){p.x=s.x+s.w/2;p.y=s.y;p.vy=0}}},
   build(L){const A=L.A;A.len=1280;A.vert=true;A.top=-5020;A.fall=1e9;A.amb=.52;A.tint=[.82,.94,1.16];A.p.x=200;A.bgk=.1;
     L.g(0,1280);

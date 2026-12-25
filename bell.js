@@ -11,7 +11,7 @@ Act.AI.wrap=(e,dt,p,d,ad)=>{const S=Act.sgn;
 async function bellAsk(A,src,W=wait,o={}){const p=A.p;A.ask={st:'bell',t:G.t};tapped=false;let early=false;
   for(let i=0;i<2;i++){Snd.bell(.6);await W(.6);if(tapped)early=true}
   let ok=false;if(!early){A.ask={st:'say',t:G.t};murmur('「……言え」',1.1);Snd.scream({vol:.12,len:.5,pitch:190});tapped=false;const t0=G.t;await W(.05);
-    await (o.until||until)(()=>{if(tapped)ok=true;return ok||G.t-t0>(Save.d.easy?1.3:.95)})}
+    await (o.until||until)(()=>{if(tapped)ok=true;return ok||G.t-t0>(DIF(1.3,.95,.75,.6))})}
   A.ask=null;
   if(ok){murmur('「……ここに、いる」',1.3);Snd.perfect();return true}
   murmur(early?'「……まだ、きいて、いない」':'「…………」',1.3);Snd.slam();Snd.crunch();G.shake=14;
@@ -35,7 +35,7 @@ STAGES[11]={name:'ベルの鳴る道',under:'#0d0a08',loops:[['wind',.1],['hum',
     if(p.wrap>0){x.save();x.globalAlpha=clamp(p.wrap,0,1)*.85;x.strokeStyle='#cdbf98';x.lineCap='round';for(let i=0;i<6;i++){x.lineWidth=9;x.beginPath();const y=p.y-30-i*24;x.moveTo(p.x-30,y+((i*7)%5)*3);x.lineTo(p.x+30,y-10+((i*5)%4)*4);x.stroke()}x.restore()}
     const q=A.ask;if(q){const k=G.t-q.t,X=p.x,Y=p.y-230;x.save();
       if(q.st==='bell'){const a=.35+.3*Math.abs(Math.sin(k*5.2));x.strokeStyle=`rgba(220,210,190,${a})`;x.lineWidth=4;x.beginPath();x.arc(X,Y,26+8*Math.sin(k*10),0,7);x.stroke()}
-      else{const w=Save.d.easy?1.3:.95,f=clamp(1-k/w,0,1);x.strokeStyle='rgba(255,236,170,.95)';x.lineWidth=6;x.beginPath();x.arc(X,Y,22+50*f,0,7);x.stroke();x.fillStyle='rgba(255,236,170,.9)';x.font='bold 30px serif';x.textAlign='center';x.fillText(matchMedia('(pointer:coarse)').matches?'殴':'Z',X,Y+10)}x.restore()}},
+      else{const w=DIF(1.3,.95,.75,.6),f=clamp(1-k/w,0,1);x.strokeStyle='rgba(255,236,170,.95)';x.lineWidth=6;x.beginPath();x.arc(X,Y,22+50*f,0,7);x.stroke();x.fillStyle='rgba(255,236,170,.9)';x.font='bold 30px serif';x.textAlign='center';x.fillText(matchMedia('(pointer:coarse)').matches?'殴':'Z',X,Y+10)}x.restore()}},
   build(L){const A=L.A;A.len=BL.b;A.amb=.48;A.tint=[1.08,.95,.85];A.bgAt=3300;
     A.lights=[300,1200,2100,3000,4100,5200,6300,7400,8500,9500,10400,11200].map((x,i)=>({x,y:150,r:440,i:.55,c:i<4?[.95,1.05,.85]:[1.2,.85,.65],fl:i%4===1}));
     L.g(0,2400);L.g(2560,5600);L.g(5760,BL.b);

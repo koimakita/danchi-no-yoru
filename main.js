@@ -41,7 +41,7 @@ $('pausebtn').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);$('op
 // ---- 設定 ----
 function opts(back){const b=$('opts');b.innerHTML='<p class="ttl">設定</p>';
   const row=(name,val,note,fn)=>{const q=document.createElement('button');q.innerHTML=`${name}：${val}<small>${note}</small>`;q.onclick=()=>{fn();opts(back);b.querySelectorAll('button')[[...b.children].indexOf(q)-1]?.focus()};b.append(q)};
-  row('むずかしさ',Save.d.easy?'やさしい':'ふつう',Save.d.easy?'体力が多く、ボスが弱くなり、倒し方の手がかりが出る':'',()=>{Save.d.easy=!Save.d.easy;Save.put()});
+  row('むずかしさ',['平易','尋常','至難','狂気'][Save.d.diff],['へいい。やさしい。体力が多く、ボスが弱くなり、倒し方の手がかりが出る','じんじょう。ふつう','しなん。むずかしい。体力が少なく、敵もボスも倒れにくく、闇も速い','きょうき。体力は二つ。何もかもが、こちらを殺しにくる'][Save.d.diff],()=>{Save.d.diff=(Save.d.diff+1)%4;Save.d.easy=Save.d.diff===0;Save.put()});
   const M={once:'はじめだけ',all:'いつも',off:'出さない'},nx={once:'all',all:'off',off:'once'};
   row('操作の説明',M[Save.d.tipMode||'once'],'',()=>{Save.d.tipMode=nx[Save.d.tipMode||'once'];Save.put()});
   row('文字',Save.d.kyu?'旧字体':'今の字','',()=>KYU.set(!Save.d.kyu));

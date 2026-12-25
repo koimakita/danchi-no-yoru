@@ -15,8 +15,10 @@ function pad(){const g=(navigator.getGamepads?[...navigator.getGamepads()]:[]).f
   for(const k in m)if(!!m[k]!==!!padWas[k]){keys[k]=!!m[k];if(m[k]){press[k]=G.t;if(k==='j'||k==='z')tapped=true}padWas[k]=!!m[k]}}
 
 // ==== 記録 ====
+// むずかしさ：0 やさしい、1 ふつう、2 むずかしい、3 狂気。DIF(やさしい, ふつう, むずかしい, 狂気) で値を選ぶ
+const DIF=(e,n,h,k=h)=>[e,n,h,k][Save.d.diff]??n;
 const Save={d:{clear:0,up:{},diary:[],left:[],easy:false},
-  load(){try{Object.assign(Save.d,JSON.parse(localStorage.getItem('danchi8')||'{}'))}catch(e){}},
+  load(){try{Object.assign(Save.d,JSON.parse(localStorage.getItem('danchi8')||'{}'))}catch(e){}if(Save.d.diff==null)Save.d.diff=Save.d.easy?0:1;Save.d.easy=Save.d.diff===0},
   put(){try{localStorage.setItem('danchi8',JSON.stringify(Save.d))}catch(e){}}};
 Save.load();
 const UPS={hp:['灯をともす','体力が1ふえる'],bat:['太い電池','電池の容量が3割ふえる'],pow:['重いパイプ','殴る力が2割5分ふえる'],lens:['磨いたレンズ','影が早く実体になる'],step:['軽い足','かわしたあと、すぐ動ける'],heal:['娘のおにぎり','電話に出るたびに、次の一撃を一度だけ防ぐ']};
@@ -28,7 +30,7 @@ const Act=(()=>{
   const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
   const box=e=>({x:e.x-e.w/2,y:e.y-e.h,w:e.w,h:e.h});
   const take=(k,win=.14)=>{if(press[k]>G.t-win){press[k]=-9;return true}return false};
-  const maxHp=()=>(Save.d.easy?9:6)+up('hp'),maxBat=()=>100*(1+.3*up('bat'));
+  const maxHp=()=>DIF(9,6,4,2)+up('hp'),maxBat=()=>100*(1+.3*up('bat'));
 
   // ---- 面を組み立てる道具 ----
   function build(n){
@@ -126,7 +128,7 @@ const Act=(()=>{
     if(p.inv>0)return false;
     if(G.god){p.inv=.8;G.godHits=(G.godHits||0)+1;return true}
     if(p.guard>0){p.guard--;p.inv=1;Snd.perfect();fx('ring',p.x,p.y-80,{life:.5});return true}
-    p.hp-=o.d||1;p.inv=1.25;p.st='hurt';p.t=0;p.vx=(src&&src.x>p.x?-1:1)*(A.vert?90:o.push||300);p.vy=A.vert?-120:-260;A.stop=.07;G.shake=10;G.fear=1;Snd.hurt();for(let i=0;i<6;i++)fx('ink',p.x+rnd(-10,10),p.y-rnd(80,130),{vx:rnd(-200,200),vy:rnd(-280,-40),life:.9,r:rnd(2,5)});for(let i=0;i<8;i++)fx('dust',p.x,p.y-90,{vx:rnd(-200,200),vy:rnd(-240,40),life:.5});
+    p.hp-=o.d||1;p.inv=DIF(1.25,1.25,.95,.75);p.st='hurt';p.t=0;p.vx=(src&&src.x>p.x?-1:1)*(A.vert?90:o.push||300);p.vy=A.vert?-120:-260;A.stop=.07;G.shake=10;G.fear=1;Snd.hurt();for(let i=0;i<6;i++)fx('ink',p.x+rnd(-10,10),p.y-rnd(80,130),{vx:rnd(-200,200),vy:rnd(-280,-40),life:.9,r:rnd(2,5)});for(let i=0;i<8;i++)fx('dust',p.x,p.y-90,{vx:rnd(-200,200),vy:rnd(-240,40),life:.5});
     if(p.hp<=0)die();return true}
   function die(){const n=A.n,cp=A.cp;G.fails=(G.fails||0)+1;play(async()=>{G.lock=true;Snd.music(null);Snd.scream({vol:.45,len:1.2,pitch:420});A.p.st='down';await wait(.9);await fade(0,.7);A.quiet=true;hud(false);await caption('灯が消えた',1.3);play(()=>runStage(n,cp,true))})}
 
@@ -136,7 +138,7 @@ const Act=(()=>{
     if(e.ghost&&e.solid<=0&&!o.any){if(!A.told){A.told=true;murmur('手ごたえがない。……照らして、ちゃんと見ないと触れないのか。',3)}Snd.swing(.2);return false}
     if(e.type==='rain'&&e.guard&&!o.any&&(p.x-e.x)*e.dir>0){Snd.clang();fx('spark',e.x+e.dir*50,e.y-120);p.vx=-e.dir*-260;return false}
     if(e.arm&&!o.any){Snd.clang();fx('spark',e.x,e.y-120);return false}
-    d*=e.mul??1;e.hp-=d;if(e.minHp&&e.hp<e.minHp)e.hp=e.minHp;e.flash=.14;A.stop=Math.max(A.stop,e.boss?(o.big?.07:.045):(o.big?.08:.055));G.shake=Math.max(G.shake,o.big?7:3);(e.mul<.5?Snd.clang:Snd.hit)(o.big);
+    d*=(e.mul??1)*(e.boss?1:DIF(1,1,.8,.65));e.hp-=d;if(e.minHp&&e.hp<e.minHp)e.hp=e.minHp;e.flash=.14;A.stop=Math.max(A.stop,e.boss?(o.big?.07:.045):(o.big?.08:.055));G.shake=Math.max(G.shake,o.big?7:3);(e.mul<.5?Snd.clang:Snd.hit)(o.big);
     const hx=clamp(p.x+p.dir*95,e.x-e.w*.45,e.x+e.w*.45),hy=o.y??(p.on?p.y-110:p.y-90);fx('hit',hx,hy,{life:o.big?.3:.22,big:o.big,a:rnd(-.5,.5)});A.flashL={x:hx,y:hy,t:.12};
     for(let i=0;i<(o.big?6:3);i++)fx('ink',hx+rnd(-10,10),hy+rnd(-10,10),{vx:rnd(40,320)*p.dir,vy:rnd(-300,-40),life:rnd(.3,.6),r:rnd(3,6)});
     if(!e.boss&&!e.nk){e.kx=p.dir*(o.big?420:220);if(e.st==='up'||e.type!=='rain'){e.st='idle';e.cd=Math.max(e.cd,.45)}}
@@ -254,7 +256,7 @@ const Act=(()=>{
 
   // ---- ボス ----
   async function fight(R_){G.lock=true;A.p.vx=0;Snd.music(null);const b=A.boss=R_.boss(A);Object.assign(b,{boss:true,type:'boss',K:{},mhp:b.hp,st:'idle',t:0,cd:0,solid:0,lit:0,flash:0,alpha:0,mul:b.mul??1,x0:b.x});A.en.push(b);
-    if(Save.d.easy)b.hp=b.mhp=Math.round(b.hp*.75);
+    if(Save.d.diff!==1)b.hp=b.mhp=Math.round(b.hp*DIF(.75,1,1.3,1.6));
     await tween(1.2,k=>b.alpha=k);if(b.intro)await b.intro(b);
     $('bname').textContent=b.name;$('boss').hidden=false;Snd.music(A.n,true);G.lock=false;
     const ok=f=>until(()=>b.dead||f()).then(()=>{if(b.dead)throw CANCEL;if(b.brk&&!b.down){throw BRK}});
