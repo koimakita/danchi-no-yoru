@@ -104,8 +104,8 @@ const Snd=(()=>{
   // ---- 曲：都節音階と太鼓を、面ごとに組み替えてその場で鳴らす ----
   let mu=null;const SC=[0,1,5,7,8,12,13,17];
   // 面の曲（bgm/sN.mp3、ElevenLabs）。ボス戦以外はこちら。読み込みは、その面に入ったときに。終わりと始まりを重ねてつなぐ
-  const BGM=[2,3,4,5,6,7,8,9,10,11],bg={},bgp={},BV={9:.4,10:.32};
-  function bgmLoad(n){return bgp[n]||(bgp[n]=fetch('bgm/s'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,ng)=>ac.decodeAudioData(b,ok,ng))).then(d=>bg[n]=d).catch(()=>null))}
+  const BGM=[2,3,4,5,6,7,8,9,10,11,'title'],bg={},bgp={},BV={9:.4,10:.32,title:.5};
+  function bgmLoad(n){return bgp[n]||(bgp[n]=fetch('bgm/'+(n==='title'?'title':'s'+n)+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,ng)=>ac.decodeAudioData(b,ok,ng))).then(d=>bg[n]=d).catch(()=>null))}
   function track(me,buf,vol){const X=4;let next=ac.currentTime+.05,first=true;const go=()=>{if(mu!==me)return;
       while(next<ac.currentTime+1.5){const s=ac.createBufferSource(),v=ac.createGain(),t=next,d=buf.duration;s.buffer=buf;s.connect(v).connect(me.g);
         v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol,t+(first?2.5:X));v.gain.setValueAtTime(vol,t+d-X);v.gain.linearRampToValueAtTime(0,t+d);s.start(t);s.stop(t+d+.1);(me.src||(me.src=[])).push(s);first=false;next=t+d-X}};
@@ -146,7 +146,7 @@ const Snd=(()=>{
     paper:()=>burst(2600,1.5,.12,.25,'bandpass',1),
     hang:()=>{burst(500,3,.6,.06,'bandpass');burst(1800,4,.25,.05,'bandpass',0,.02)}};
   const duck=on=>{if(out)out.gain.setTargetAtTime(on?.12:.8,ac.currentTime,.1)};
-  const api={music,bgmState:()=>mu?(mu.src?mu.src.length:0):-1,bgmLoad:n=>ac&&BGM.includes(n)&&bgmLoad(n),duck,gripe,op:opfx,sfx,has:n=>!!sb[n],...act,probe:n=>vb[n]?{sec:+vb[n].duration.toFixed(2),peak:+vb[n].getChannelData(0).reduce((a,b)=>Math.max(a,Math.abs(b)),0).toFixed(2)}:null,voice,hush,init,on,step,knock,click,crash,door,slap,scream,lullaby,heart,breath,loop,quiet,state:()=>ac&&ac.state};
+  const api={music,ready:()=>!!ac,bgmState:()=>mu?(mu.src?mu.src.length:0):-1,bgmLoad:n=>ac&&BGM.includes(n)&&bgmLoad(n),duck,gripe,op:opfx,sfx,has:n=>!!sb[n],...act,probe:n=>vb[n]?{sec:+vb[n].duration.toFixed(2),peak:+vb[n].getChannelData(0).reduce((a,b)=>Math.max(a,Math.abs(b)),0).toFixed(2)}:null,voice,hush,init,on,step,knock,click,crash,door,slap,scream,lullaby,heart,breath,loop,quiet,state:()=>ac&&ac.state};
   for(const k of [...Object.keys(act),'hush','step','knock','click','crash','door','slap','scream','lullaby','heart','breath']){const f=api[k];api[k]=(...a)=>{if(ac)f(...a)}}
   return api;
 })();

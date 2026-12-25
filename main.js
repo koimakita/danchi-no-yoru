@@ -13,12 +13,14 @@ addEventListener('resize',fit);addEventListener('orientationchange',()=>{fit();s
 let last=0,raf=0;
 function frame(now){if(!G.run)return;const dt=Math.min(.05,(now-last)/1000);last=now;
   if(!G.pause){for(let i=0;i<(G.speed||1);i++)update(dt);draw()}raf=requestAnimationFrame(frame)}
-function start(fn){const o=G||{};cancelAnimationFrame(raf);G={t:o.t||0,run:true,speed:o.speed,auto:o.auto,god:o.god,fails:0};ui.hidden=true;$('pausebtn').hidden=false;tapped=false;Snd.init();last=performance.now();play(fn);raf=requestAnimationFrame(frame)}
+// 題名画面の曲：ブラウザは一度触るまで音を出せないので、最初に触ったときに鳴らしはじめる（今は、幕間と最終夜の曲をつないだ仮の曲）
+addEventListener('pointerdown',()=>{if(!ui.hidden&&!Snd.ready()){Snd.init();Snd.music('title')}},{capture:true});addEventListener('keydown',()=>{if(!ui.hidden&&!Snd.ready()){Snd.init();Snd.music('title')}},{capture:true});
+function start(fn){Snd.music(null);const o=G||{};cancelAnimationFrame(raf);G={t:o.t||0,run:true,speed:o.speed,auto:o.auto,god:o.god,fails:0};ui.hidden=true;$('pausebtn').hidden=false;tapped=false;Snd.init();last=performance.now();play(fn);raf=requestAnimationFrame(frame)}
 const story=(fn,op)=>async()=>{const e=epoch;tip.textContent='読み込み中……';const ld=Promise.all([R.load('story'),R.load('left1')]);if(op){tip.textContent='';await Opening.play()}await ld;if(e!==epoch)throw CANCEL;tip.textContent='';play(fn)};   // op：はじめから遊ぶときは、オープニングを見せる
 const stageFn=n=>n===1?story(living):n===9?runMemory:n===10?runHospital:n===11?()=>runStage(11):()=>runStage(n);
 // ---- 題名の画面 ----
 const ALL_OPEN=true;   // 制作中は、どの面からでも遊べる。完成したら false にして、順番に進まないと開かないようにする
-function title(msg){Act.hud(false);$('menu').hidden=false;$('pause').hidden=true;$('opts').hidden=true;$('pausebtn').hidden=true;ui.hidden=false;const c=Save.d.clear,b=$('menu');b.innerHTML='';if(msg)$('msg').textContent=msg;
+function title(msg){if(Snd.ready())Snd.music('title');Act.hud(false);$('menu').hidden=false;$('pause').hidden=true;$('opts').hidden=true;$('pausebtn').hidden=true;ui.hidden=false;const c=Save.d.clear,b=$('menu');b.innerHTML='';if(msg)$('msg').textContent=msg;
   const add=(t,fn,cl='')=>{const q=document.createElement('button');q.innerHTML=t;q.className=cl;q.onclick=fn;b.append(q);return q};
   const mm=c===4&&!Save.d.memo,bb=c===4&&Save.d.memo&&!Save.d.bell,hh=c===6&&!Save.d.hosp,nx=bb?11:hh?10:c+1;   // 幕間の手前で止めていたら、そこから
   if(mm)add('つづきから<small>幕間</small>',()=>start(runMemory),'main');
