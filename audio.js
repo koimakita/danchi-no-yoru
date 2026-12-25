@@ -11,8 +11,12 @@ const Snd=(()=>{
     // 団地の廊下のような短い残響
     const len=ac.sampleRate*1.8,ir=ac.createBuffer(2,len,ac.sampleRate);
     for(let c=0;c<2;c++){const b=ir.getChannelData(c);for(let i=0;i<len;i++)b[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
-    const cv=ac.createConvolver();cv.buffer=ir;const wet=ac.createGain();wet.gain.value=.5;Snd.rev=cv;cv.connect(wet).connect(out);decode();
+    const cv=ac.createConvolver();cv.buffer=ir;const wet=ac.createGain();wet.gain.value=.5;Snd.rev=cv;cv.connect(wet).connect(out);decode();loadSfx();
   }
+  // 作った効果音（sfx/*.mp3、ElevenLabs）。読めるまでは、計算で作る仮の音のまま
+  const sb={},SFX=['rain','train','kids','hang','thunder','boom'];
+  function loadSfx(){for(const n of SFX)fetch('sfx/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,ng)=>ac.decodeAudioData(b,ok,ng))).then(d=>sb[n]=d).catch(()=>{})}
+  function sfx(n,vol=.7,rev=.15){if(!ac||!sb[n])return false;const s=ac.createBufferSource(),v=gain(vol);s.buffer=sb[n];s.connect(v);if(rev){const w=ac.createGain();w.gain.value=rev;v.connect(w).connect(Snd.rev)}s.start();return true}
   // 録音された声（voices.js）。cut:こもり具合（Hz）、低いほど遠い・壁ごし
   const vb={};let last;
   function decode(){for(const k in VOICES)if(!vb[k]){const b=Uint8Array.from(atob(VOICES[k]),c=>c.charCodeAt(0)).buffer;ac.decodeAudioData(b,d=>vb[k]=d,()=>{})}}
@@ -61,6 +65,7 @@ const Snd=(()=>{
     if(name==='siren'){const o=O('sine',770,.5),l=ac.createOscillator(),lg=ac.createGain();l.type='square';l.frequency.value=.38;lg.gain.value=95;l.connect(lg).connect(o.frequency);l.start()}
     if(name==='static'){N('highpass',2400,.4,.5);N('bandpass',900,.5,.3)}
     if(name==='room'){N('lowpass',420,.4,.5)}
+    const SL={rain:['rain',2],rumble:['train',.5]}[name];if(SL&&sb[SL[0]]){const b=ac.createBufferSource();b.buffer=sb[SL[0]];b.loop=true;b.connect(gain(SL[1],g));b.start();return g}
     if(name==='rain'){N('highpass',1500,.3,.35);N('lowpass',700,.4,.5);N('bandpass',3800,.6,.12)}
     if(name==='street'){N('lowpass',240,.5,.6);N('bandpass',900,.4,.05)}
     if(name==='rumble'){N('lowpass',110,.8,1.2);N('bandpass',520,1,.12)}
@@ -98,7 +103,15 @@ const Snd=(()=>{
     horn(){for(const f of [392,415])tone('square',f,f*.97,.1,.5,1)}};
   // ---- 曲：都節音階と太鼓を、面ごとに組み替えてその場で鳴らす ----
   let mu=null;const SC=[0,1,5,7,8,12,13,17];
-  function music(n,boss){if(!ac)return;if(mu){const m=mu;mu=null;clearInterval(m.id);m.g.gain.setTargetAtTime(0,ac.currentTime,.25)}if(!n)return;
+  // 面の曲（bgm/sN.mp3、ElevenLabs）。ボス戦以外はこちら。読み込みは、その面に入ったときに。終わりと始まりを重ねてつなぐ
+  const BGM=[2,3,4,5,6,7,8,9,10,11],bg={},bgp={},BV={9:.4,10:.32};
+  function bgmLoad(n){return bgp[n]||(bgp[n]=fetch('bgm/s'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,ng)=>ac.decodeAudioData(b,ok,ng))).then(d=>bg[n]=d).catch(()=>null))}
+  function track(me,buf,vol){const X=4;let next=ac.currentTime+.05,first=true;const go=()=>{if(mu!==me)return;
+      while(next<ac.currentTime+1.5){const s=ac.createBufferSource(),v=ac.createGain(),t=next,d=buf.duration;s.buffer=buf;s.connect(v).connect(me.g);
+        v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol,t+(first?2.5:X));v.gain.setValueAtTime(vol,t+d-X);v.gain.linearRampToValueAtTime(0,t+d);s.start(t);s.stop(t+d+.1);(me.src||(me.src=[])).push(s);first=false;next=t+d-X}};
+    go();me.id=setInterval(go,500)}
+  function music(n,boss){if(!ac)return;if(mu){const m=mu;mu=null;clearInterval(m.id);m.g.gain.setTargetAtTime(0,ac.currentTime,.25);setTimeout(()=>m.src?.forEach(s=>{try{s.stop()}catch(e){}}),1500)}if(!n)return;
+    if(!boss&&BGM.includes(n)){const g=gain(1),me=mu={g};const v=BV[n]??.55;if(bg[n])track(me,bg[n],v);else bgmLoad(n).then(b=>{if(b&&mu===me)track(me,b,v)});return}
     const g=gain(0);g.gain.setTargetAtTime(boss?.75:.5,ac.currentTime,.5);const wet=ac.createGain();wet.gain.value=.5;g.connect(wet).connect(Snd.rev);
     let seed=n*97+(boss?31:0);const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
     const root=[0,0,38,36,41,39,37,43,34,0,33,40][n],bpm=(boss?[0,0,124,108,100,132,118,128,122,0,138,126]:[0,0,84,72,76,92,80,104,78,0,60,88])[n],sp=60/bpm/4;
@@ -133,7 +146,7 @@ const Snd=(()=>{
     paper:()=>burst(2600,1.5,.12,.25,'bandpass',1),
     hang:()=>{burst(500,3,.6,.06,'bandpass');burst(1800,4,.25,.05,'bandpass',0,.02)}};
   const duck=on=>{if(out)out.gain.setTargetAtTime(on?.12:.8,ac.currentTime,.1)};
-  const api={music,duck,gripe,op:opfx,...act,probe:n=>vb[n]?{sec:+vb[n].duration.toFixed(2),peak:+vb[n].getChannelData(0).reduce((a,b)=>Math.max(a,Math.abs(b)),0).toFixed(2)}:null,voice,hush,init,on,step,knock,click,crash,door,slap,scream,lullaby,heart,breath,loop,quiet,state:()=>ac&&ac.state};
+  const api={music,bgmState:()=>mu?(mu.src?mu.src.length:0):-1,bgmLoad:n=>ac&&BGM.includes(n)&&bgmLoad(n),duck,gripe,op:opfx,sfx,has:n=>!!sb[n],...act,probe:n=>vb[n]?{sec:+vb[n].duration.toFixed(2),peak:+vb[n].getChannelData(0).reduce((a,b)=>Math.max(a,Math.abs(b)),0).toFixed(2)}:null,voice,hush,init,on,step,knock,click,crash,door,slap,scream,lullaby,heart,breath,loop,quiet,state:()=>ac&&ac.state};
   for(const k of [...Object.keys(act),'hush','step','knock','click','crash','door','slap','scream','lullaby','heart','breath']){const f=api[k];api[k]=(...a)=>{if(ac)f(...a)}}
   return api;
 })();

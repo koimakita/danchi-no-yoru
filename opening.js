@@ -12,11 +12,11 @@ const Opening=(()=>{
     {i:'op3',d:2.5,a:[.34,.4,1.7],b:[.35,.38,1.9]},
     {i:'op4',d:1.7,a:[.63,.27,1.8],b:[.63,.28,2.15],shake:5},
     {i:'op3',d:2.8,a:[.36,.36,2.1],b:[.37,.35,2.25],on:{.9:'ungripe',1.2:()=>Snd.op.busy()}},
-    {i:'op5',d:6.2,a:[.62,.5,1.3],b:[.4,.5,1.3],cut:1.8,rain:1,on:{0:()=>{Snd.loop('street',0,2);Snd.loop('rain',.2,4)},2.2:()=>Snd.op.thunder()}},
+    {i:'op5',d:6.2,a:[.62,.5,1.3],b:[.4,.5,1.3],cut:1.8,rain:1,on:{0:()=>{Snd.loop('street',0,2);Snd.loop('rain',.2,4)},2.2:()=>Snd.sfx('thunder',.55,.1)||Snd.op.thunder()}},
     {i:'op6',d:4.6,a:[.5,.5,1.04],b:[.5,.38,1.3],rain:2,train:1,on:{0:()=>{Snd.loop('rain',.08,.4);Snd.loop('rumble',.55,.3)}}},
     {i:'op7',d:.34,a:[.5,.38,1.3],b:[.5,.38,1.31],rain:2,on:{0:()=>{Snd.quiet(.02)}}},
     {i:null,d:.9},
-    {i:'title',d:6.4,on:{0:()=>{Snd.op.boom();setTimeout(()=>Snd.heart(),1500)}}}];
+    {i:'title',d:6.4,on:{0:()=>{Snd.sfx('boom',.5,.2)||Snd.op.boom();setTimeout(()=>Snd.heart(),1500)}}}];
   const img={};let cv,x,run=false,skip=false;
   // 粒子（雨）とフィルムの粒
   const drops=[...Array(240)].map(()=>({x:Math.random()*W,y:Math.random()*H,v:900+Math.random()*700,l:14+Math.random()*24}));
@@ -37,7 +37,7 @@ const Opening=(()=>{
       const g=document.createElement('canvas');g.width=g.height=256;const q=g.getContext('2d'),d=q.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=26}q.putImageData(d,0,0);grain=x.createPattern(g,'repeat')}
     cv.hidden=false;x.fillStyle='#000';x.fillRect(0,0,W,H);skip=false;run=true;
     const stopTap=e=>{skip=true;e.preventDefault?.()};cv.addEventListener('pointerdown',stopTap);addEventListener('keydown',stopTap);
-    await load();let stopG=null;const snd=on=>{if(!Snd.on())return;if(on==='kid')Snd.op.kid();else if(on==='gripe')stopG=Snd.gripe(.42);else if(on==='ungripe'){stopG?.();stopG=null;Snd.op.hang()}else on()};
+    await load();let stopG=null,kidsDone=false;const snd=on=>{if(!Snd.on())return;if(on==='kid'){if(!kidsDone){kidsDone=Snd.sfx('kids',.32,.05)}if(!kidsDone)Snd.op.kid()}else if(on==='gripe')stopG=Snd.gripe(.42);else if(on==='ungripe'){stopG?.();stopG=null;Snd.sfx('hang',.75,.1)||Snd.op.hang()}else on()};
     // 電話のコマでは、受話器から漏れる声の大きさを変える（上司の顔のときは近く、お父さんのときは遠く）
     let i=0,t0=performance.now()/1000,prev=null,fired=new Set(),clatter=0;
     await new Promise(done=>{function f(){if(!run)return done();const now=performance.now()/1000;let t=now-t0;
@@ -54,7 +54,7 @@ const Opening=(()=>{
         if(sh.cut&&t<sh.cut){x.globalAlpha=1-t/sh.cut;if(prev?.i&&img[prev.i])frameOf(prev,1);else{x.fillStyle='#000';x.fillRect(0,0,W,H)}x.globalAlpha=1}
         if(sh.train){   // 走る電車：窓の外を、ホームの灯りが流れていく
           const ph=(t*1.7)%1;x.fillStyle=`rgba(255,240,200,${.10*Math.max(0,Math.sin(ph*Math.PI))})`;x.fillRect(0,0,W,H);
-          const n=Math.floor(t*3.4);if(n>clatter){clatter=n;Snd.on()&&Snd.op.rail()}}
+          const n=Math.floor(t*3.4);if(n>clatter){clatter=n;Snd.on()&&!Snd.has('train')&&Snd.op.rail()}}
         if(sh.rain)rain(sh.rain,t+i);
         if(sh.i==='op7'){x.fillStyle='rgba(120,150,170,.08)';x.fillRect(0,0,W,H)}}
       // 仕上げ：粒、周辺の暗さ、黒帯

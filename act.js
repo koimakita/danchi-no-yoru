@@ -397,13 +397,14 @@ async function showMap(n){const m=$('map'),[x,y,t]=MAP[n],seen=ORDER.slice(1,ORD
 // 遊ぶ順番。病院は、あとから足したので内部の番号が10
 const ORDER=[1,2,3,4,11,5,6,10,7,8],nth=n=>'一二三四五六七八九十'[ORDER.indexOf(n)];
 async function runStage(n,cp=0,retry){
+  Snd.bgmLoad(n);   // 曲は、前置きのあいだに読み込んでおく
   const e=epoch,D=STAGES[n];G={...G,name:'act',s:null,act:null,lock:true,fade:0,fear:0,shake:0,cover:null,chase:null,breath:null,slit:null};Snd.quiet(.5);Snd.music(null);bar.hidden=true;mark.hidden=true;$('stage').classList.remove('mid');Act.hud(false);
   tip.textContent='読み込み中……';await R.load('common');await R.load('s'+n);if(e!==epoch)throw CANCEL;tip.textContent='';
   const A=Act.build(n);G.act=A;A.tone={c:R.img.bg?R.avg(R.img.bg):'#222',a:.2};if(cp){const f=A.phones[cp-1];A.cp=cp;A.p.x=f.x;A.p.y=f.y;A.phones.slice(0,cp).forEach(q=>q.used=true);A.tr=A.tr.filter(t=>t.x>f.x);A.en=A.en.filter(q=>A.vert?q.y<f.y-40:q.x>f.x+250);A.safe=[f.x,f.y]}
   A.told=retry||n>2;D.start?.(A);Act.camera(0,true);for(const [k,v] of D.loops||[])Snd.loop(k,v);
   if(!cp&&!retry&&MAP[n])await showMap(n);
   if(!cp&&!retry&&!D.calm)await caption('第'+nth(n)+'夜　'+D.name,1.8);
-  Act.hud(true);await fade(1,.8);if(!cp&&!retry&&D.intro)await say(...D.intro);Snd.music(D.calm||D.mute?null:n,false);G.lock=false;
+  Act.hud(true);await fade(1,.8);if(!cp&&!retry&&D.intro)await say(...D.intro);Snd.music(D.calm&&n!==9?null:n,false);G.lock=false;
   await until(()=>A.clear);await wait(.6);await fade(0,1.2);if(D.calm)return endMemory();await clearStage(n)}
 async function clearStage(n){
   G.lock=true;Act.hud(false);Snd.music(null);Snd.quiet(.6);const first=n===10?Save.d.hosp!=='seen':n===11?!Save.d.bell:Save.d.clear<n;if(n===10)Save.d.hosp='seen';else if(n===11)Save.d.bell='seen';else Save.d.clear=Math.max(Save.d.clear,n);Save.put();
